@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <title>OpenTabPilot</title>
+  <desc>Flat browser-window mark with an outward navigation arrow.</desc>
+  <!-- Brand tile -->
+  <rect x="4" y="4" width="120" height="120" rx="29" fill="#6750A4"/>
+
+  <!-- Browser window -->
+  <rect x="20" y="27" width="88" height="76" rx="12" fill="#FFFFFF"/>
+  <path d="M20 40.5C20 33.044 26.044 27 33.5 27h61C101.956 27 108 33.044 108 40.5V47H20v-6.5Z" fill="#EADDFF"/>
+  <circle cx="33" cy="37" r="3.5" fill="#6750A4"/>
+  <circle cx="45" cy="37" r="3.5" fill="#6750A4" opacity=".72"/>
+  <circle cx="57" cy="37" r="3.5" fill="#6750A4" opacity=".48"/>
+
+  <!-- New-tab / navigation arrow -->
+  <path d="M48 83.5 83.5 48" stroke="#6750A4" stroke-width="10" stroke-linecap="round"/>
+  <path d="M64 48h19.5v19.5" stroke="#6750A4" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M48 83.5h18" stroke="#6750A4" stroke-width="10" stroke-linecap="round"/>
+  <path d="M48 83.5v-18" stroke="#6750A4" stroke-width="10" stroke-linecap="round"/>
+</svg>

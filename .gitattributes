@@ -1,0 +1,10 @@
+# 统一文本换行，避免 Windows/Linux 之间的无意义差异
+* text=auto eol=lf
+
+# 二进制资源不做任何转换
+*.png binary
+*.zip binary
+*.svg text eol=lf
+
+# 构建脚本与模板必须保持 LF，避免生成物出现 CRLF 污染
+scripts/*.py text eol=lf

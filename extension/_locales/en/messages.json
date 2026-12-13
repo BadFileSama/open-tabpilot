@@ -1,0 +1,11 @@
+{
+  "extensionName": {
+    "message": "OpenTabPilot - Tab behaviour controller"
+  },
+  "extensionDescription": {
+    "message": "Controls how links open based on a source allowlist, with dedicated rules for Google, X, YouTube and Gemini."
+  },
+  "actionTitle": {
+    "message": "Open OpenTabPilot settings"
+  }
+}

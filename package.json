@@ -1,0 +1,15 @@
+{
+  "name": "open-tabpilot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cross-platform link behaviour controller: one Material Design 3 UI, one rule engine, two targets (Chromium MV3 extension + userscript).",
+  "scripts": {
+    "test": "node --test --test-concurrency=1 tests/",
+    "build": "python scripts/build.py",
+    "icons": "python scripts/make_icons.py --force",
+    "check:manifest": "node -e \"const m=require('./src/browser/manifest.json'); if(m.manifest_version!==3) process.exit(1); console.log('Manifest V3 OK ' + m.version)\""
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

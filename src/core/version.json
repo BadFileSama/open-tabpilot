@@ -1,0 +1,73 @@
+{
+  "name": "OpenTabPilot",
+  "author": "BadFile",
+  "repo": "https://github.com/BadFileSama/open-tabpilot",
+  "license": null,
+  "copyright": "© BadFile",
+  "copyrightYear": null,
+  "buildDate": "2026-12-13",
+  "dependencies": [],
+  "platforms": {
+    "browser": {
+      "version": "1.0.0",
+      "build": "1.0.0-20261213",
+      "channel": "stable"
+    },
+    "userscript": {
+      "version": "1.0.0",
+      "build": "1.0.0-20261213",
+      "channel": "stable"
+    }
+  },
+  "release": {
+    "date": "2026-12-13",
+    "notes": {
+      "zh-CN": [
+        "统一 Material Design 3 设计语言：两个平台共用同一套设计 Token、组件与语义化配色角色。",
+        "统一品牌资产：工具栏图标、Popup 品牌区、油猴悬浮入口与面板、信息页均来自同一个主 Logo。",
+        "新增独立「关于 OpenTabPilot」信息页，包含项目资料、版本信息、更新记录与许可说明。",
+        "新增完整中英文界面与「跟随系统」语言选项，手动选择后持久化保存。",
+        "新增系统 / 浅色 / 深色三态主题，并实时响应系统外观切换。",
+        "浏览器版白名单改为「来源站点」语义，与油猴脚本 v2.7.2 业务基准保持一致。",
+        "新增统一配置结构与旧版配置迁移，fnt_* 与 v0.1.0 settings 均可继续使用。",
+        "界面中的 Emoji 图标已替换为内联 SVG 图标。"
+      ],
+      "en-US": [
+        "Unified Material Design 3 design language across both platforms: one token set, one component set, one colour role system.",
+        "Unified brand assets: toolbar icons, popup brand block, userscript floating entry and panel, and the About page all derive from a single master logo.",
+        "Added a dedicated \"About OpenTabPilot\" information page covering project facts, version, release notes and licensing.",
+        "Added complete Simplified Chinese and English copy plus a \"follow system\" language option that persists after a manual choice.",
+        "Added system / light / dark themes that react live to operating-system appearance changes.",
+        "The browser whitelist now means SOURCE sites, matching the v2.7.2 userscript behaviour baseline.",
+        "Added a unified configuration schema with migration, so legacy fnt_* keys and v0.1.0 settings keep working.",
+        "Replaced emoji glyphs with inline SVG icons."
+      ]
+    },
+    "highlights": {
+      "zh-CN": [
+        "core/policy.js 成为两个平台唯一的拦截判定来源，避免规则漂移。",
+        "core/config.js 统一配置结构、默认值与迁移逻辑。",
+        "i18n/zh-CN.json 与 i18n/en-US.json 结构完全一致，由测试强制校验。",
+        "浏览器版仍为独立 Popup，不向网页注入任何悬浮 UI；油猴版保留悬浮入口、拖动与位置记忆。"
+      ],
+      "en-US": [
+        "core/policy.js is now the single source of interception decisions for both platforms.",
+        "core/config.js unifies the config schema, defaults and migration.",
+        "i18n/zh-CN.json and i18n/en-US.json are structurally identical; a test enforces key parity.",
+        "The browser build keeps a standalone popup with no injected page UI; the userscript keeps its draggable floating entry and saved panel position."
+      ]
+    },
+    "known": {
+      "zh-CN": [
+        "本轮未执行真实浏览器 / 油猴环境的人工回归测试，仅完成静态检查、单元测试与构建验证。",
+        "油猴版「站点标题自动获取」依赖 GM_xmlhttpRequest，跨域失败时回退显示域名。",
+        "仓库尚未声明 LICENSE，信息页如实显示为「待补充」。"
+      ],
+      "en-US": [
+        "No manual regression run in a real browser or userscript manager was performed in this round; verification is limited to static checks, unit tests and build output.",
+        "Userscript site-title fetching relies on GM_xmlhttpRequest and falls back to the bare domain on failure.",
+        "The repository declares no LICENSE yet; the About page states this honestly instead of inventing one."
+      ]
+    }
+  }
+}

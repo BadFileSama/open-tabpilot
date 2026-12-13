@@ -1,0 +1,215 @@
+/* ==========================================================================
+   OpenTabPilot — About page (shared)
+   Used by the extension popup view and the userscript panel view.
+   ========================================================================== */
+
+.otp .otp-about {
+  /* No padding here on purpose: the popup uses .otp-about-scroll and the
+     userscript panel uses .otp-panel-about, and either would be overridden. */
+  display: block;
+}
+
+.otp .otp-about-hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border-radius: var(--md-radius-lg);
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+}
+
+.otp .otp-about-logo {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--md-radius-md);
+  overflow: hidden;
+}
+
+.otp .otp-about-logo svg,
+.otp .otp-about-logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.otp .otp-about-brand {
+  min-width: 0;
+}
+
+.otp .otp-about-name {
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.otp .otp-about-tagline {
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.3px;
+  color: color-mix(in srgb, var(--md-on-primary-container) 78%, transparent);
+}
+
+.otp .otp-about-chips {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+.otp .otp-about-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: var(--md-radius-full);
+  background: color-mix(in srgb, var(--md-on-primary-container) 16%, transparent);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.otp .otp-about-chip-tonal {
+  background: color-mix(in srgb, var(--md-on-primary-container) 10%, transparent);
+  text-transform: capitalize;
+}
+
+.otp .otp-about-intro {
+  margin: 14px 0 2px;
+  font-size: 13px;
+  line-height: 20px;
+  letter-spacing: 0.2px;
+  color: var(--md-on-surface-variant);
+}
+
+.otp .otp-about-section {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--md-outline-variant);
+}
+
+.otp .otp-about-section-title {
+  margin-bottom: 8px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--md-primary);
+}
+
+.otp .otp-about-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 7px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--md-outline-variant) 55%, transparent);
+}
+
+.otp .otp-about-row:last-of-type {
+  border-bottom: 0;
+}
+
+.otp .otp-about-key {
+  flex: none;
+  font-size: 12px;
+  line-height: 18px;
+  letter-spacing: 0.3px;
+  color: var(--md-on-surface-variant);
+}
+
+.otp .otp-about-value {
+  min-width: 0;
+  text-align: right;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  letter-spacing: 0.1px;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.otp .otp-about-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--md-primary);
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--md-primary) 40%, transparent);
+  padding-bottom: 1px;
+}
+
+.otp .otp-about-link:hover {
+  border-bottom-color: var(--md-primary);
+}
+
+.otp .otp-about-link-icon {
+  display: inline-flex;
+  width: 12px;
+  height: 12px;
+}
+
+.otp .otp-about-link-icon svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.otp .otp-about-block {
+  margin-top: 12px;
+}
+
+.otp .otp-about-block-title {
+  margin-bottom: 6px;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  letter-spacing: 0.1px;
+}
+
+.otp .otp-about-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.otp .otp-about-list li {
+  position: relative;
+  padding-left: 14px;
+  font-size: 12px;
+  line-height: 18px;
+  letter-spacing: 0.2px;
+  color: var(--md-on-surface-variant);
+}
+
+.otp .otp-about-list li::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 7px;
+  width: 4px;
+  height: 4px;
+  border-radius: var(--md-radius-full);
+  background: var(--md-primary);
+}
+
+.otp .otp-about-note {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: var(--md-radius-sm);
+  background: var(--md-surface-container-high);
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 0.2px;
+  color: var(--md-on-surface-variant);
+}

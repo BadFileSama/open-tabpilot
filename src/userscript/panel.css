@@ -1,0 +1,174 @@
+/* ==========================================================================
+   OpenTabPilot — userscript floating entry + panel shell
+   Loaded after design/md3.css inside the same Shadow DOM.
+   ========================================================================== */
+
+.otp-fab {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+  cursor: grab;
+  touch-action: none;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.28));
+  transition: transform 160ms var(--md-ease), filter 160ms var(--md-ease);
+}
+
+.otp-fab:hover {
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.34));
+}
+
+.otp-fab:active {
+  cursor: grabbing;
+  transform: scale(0.95);
+}
+
+.otp-fab img,
+.otp-fab svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 18px;
+  pointer-events: none;
+}
+
+.otp-fab-dot {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 10px;
+  height: 10px;
+  border-radius: var(--md-radius-full);
+  background: var(--md-primary);
+  border: 2px solid var(--md-surface);
+  opacity: 0;
+  transition: opacity 160ms var(--md-ease);
+}
+
+.otp-fab.is-off .otp-fab-dot {
+  opacity: 1;
+  background: var(--md-outline);
+}
+
+/* ------------------------------------------------------------------ panel */
+
+.otp-panel {
+  position: absolute;
+  bottom: 68px;
+  right: 0;
+  width: min(384px, calc(100vw - 24px));
+  max-height: min(720px, calc(100vh - 96px));
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--md-radius-xl);
+  background: var(--md-surface-container-low);
+  color: var(--md-on-surface);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28), 0 2px 6px rgba(0, 0, 0, 0.18);
+  font-family: var(--md-font);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.otp-panel.is-open {
+  display: flex;
+  animation: otp-panel-in 180ms var(--md-ease);
+}
+
+@keyframes otp-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.otp-panel-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 10px 12px 14px;
+  background: var(--md-surface-container);
+  border-bottom: 1px solid var(--md-outline-variant);
+  flex: none;
+}
+
+.otp-panel-logo {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--md-radius-sm);
+  overflow: hidden;
+}
+
+.otp-panel-logo svg,
+.otp-panel-logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.otp-panel-titles {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.otp-panel-name {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  letter-spacing: 0.1px;
+}
+
+.otp-panel-sub {
+  font-size: 11px;
+  line-height: 15px;
+  letter-spacing: 0.3px;
+  color: var(--md-on-surface-variant);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.otp-panel-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: 8px;
+}
+
+.otp-panel-scroll .md-section {
+  padding: 0 14px;
+}
+
+.otp-panel-scroll .md-card-hero {
+  margin: 14px 14px 0;
+}
+
+.otp-panel-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px 14px;
+  border-top: 1px solid var(--md-outline-variant);
+  background: var(--md-surface-container-low);
+  font-size: 11px;
+  letter-spacing: 0.4px;
+  color: var(--md-on-surface-variant);
+  flex: none;
+}
+
+.otp-panel-about {
+  padding: 14px 14px 18px;
+}
+
+.otp-fallback-style-anchor {
+  display: none;
+}

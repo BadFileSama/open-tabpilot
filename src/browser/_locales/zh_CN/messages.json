@@ -1,0 +1,11 @@
+{
+  "extensionName": {
+    "message": "OpenTabPilot - 标签页行为控制器"
+  },
+  "extensionDescription": {
+    "message": "按来源站点白名单接管链接打开方式，并为 Google、X、YouTube 与 Gemini 提供专门规则。"
+  },
+  "actionTitle": {
+    "message": "打开 OpenTabPilot 设置"
+  }
+}
