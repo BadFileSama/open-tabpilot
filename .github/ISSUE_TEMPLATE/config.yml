@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 安装引导与常见问题
+    url: https://github.com/BadFileSama/open-tabpilot/blob/main/docs/install.md
+    about: 油猴脚本 / 浏览器扩展安装与更新、导入导出、云同步与「跟随浏览器颜色」能力说明
+  - name: 使用说明（README）
+    url: https://github.com/BadFileSama/open-tabpilot/blob/main/README.md
+    about: 功能说明、目录结构、配置迁移与已知限制

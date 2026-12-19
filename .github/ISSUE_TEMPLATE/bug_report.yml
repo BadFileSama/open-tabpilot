@@ -1,0 +1,99 @@
+name: Bug 反馈
+description: 报告 OpenTabPilot 的异常行为、报错或界面问题（浏览器扩展 / 油猴脚本）
+title: "[Bug] "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈。提交前建议先看 [安装引导与常见问题](https://github.com/BadFileSama/open-tabpilot/blob/main/docs/install.md)。
+        尽量填写完整，可复现的信息能大幅加快定位速度。
+
+  - type: checkboxes
+    id: precheck
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 我已搜索现有 Issue，确认没有重复报告
+          required: true
+        - label: 我已阅读安装引导与常见问题
+          required: true
+        - label: 我使用的是最新版本（主界面页脚或 设置 → 关于 中可见版本号）
+          required: true
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: 运行平台
+      description: 问题出现在哪个平台？
+      options:
+        - 浏览器扩展（Chrome / Edge 等 Chromium）
+        - 油猴脚本（Tampermonkey / Violentmonkey）
+        - 两个平台都能复现
+        - 不确定
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: 项目版本
+      description: 主界面页脚或 设置 → 关于 里显示的版本与构建标识
+      placeholder: 1.1.0 (1.1.0-20261219)
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: 浏览器与操作系统
+      description: 浏览器及版本；油猴版请另注明管理器名称与版本
+      placeholder: Chrome 131 / Windows 11；Tampermonkey 5.3 / macOS 15
+    validations:
+      required: true
+
+  - type: textarea
+    id: what
+    attributes:
+      label: 问题描述
+      description: 一句话说明发生了什么
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 按顺序写清楚；与特定网站有关时，请说明该页面属于来源名单中的哪个站点
+      value: |
+        1. 打开 ...
+        2. 点击 ...
+        3. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望行为
+      description: 你认为应该发生什么
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际行为
+      description: 实际发生了什么；界面问题请贴截图
+    validations:
+      required: true
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: 日志 / 截图 / 其他信息
+      description: 报错文本、控制台输出、相关设置；如需贴导出的 JSON，请先确认不含隐私域名
+      render: text
+    validations:
+      required: false
