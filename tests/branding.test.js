@@ -48,7 +48,9 @@ test("there is exactly one master logo and no divergent light/dark variants", ()
 
 test("the popup brand block uses the shared logo asset", () => {
   const popup = fs.readFileSync(path.join(ROOT, "src", "browser", "popup.html"), "utf8");
-  assert.match(popup, /src="assets\/logo\.svg"/);
+  const popupJs = fs.readFileSync(path.join(ROOT, "src", "browser", "popup.js"), "utf8");
+  assert.match(popup, /<script src="app\.js" defer>/);
+  assert.match(popupJs, /assets\/logo\.svg/, "the popup host must point the shared app at the master logo");
   assert.equal(/src="icons\//.test(popup), false, "the popup must not fall back to a toolbar icon file");
 });
 

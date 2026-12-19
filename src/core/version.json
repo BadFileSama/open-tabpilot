@@ -5,68 +5,72 @@
   "license": null,
   "copyright": "© BadFile",
   "copyrightYear": null,
-  "buildDate": "2026-12-13",
+  "buildDate": "2026-12-19",
   "dependencies": [],
   "platforms": {
     "browser": {
-      "version": "1.0.0",
-      "build": "1.0.0-20261213",
+      "version": "1.1.0",
+      "build": "1.1.0-20261219",
       "channel": "stable"
     },
     "userscript": {
-      "version": "1.0.0",
-      "build": "1.0.0-20261213",
+      "version": "1.1.0",
+      "build": "1.1.0-20261219",
       "channel": "stable"
     }
   },
   "release": {
-    "date": "2026-12-13",
+    "date": "2026-12-19",
     "notes": {
       "zh-CN": [
-        "统一 Material Design 3 设计语言：两个平台共用同一套设计 Token、组件与语义化配色角色。",
-        "统一品牌资产：工具栏图标、Popup 品牌区、油猴悬浮入口与面板、信息页均来自同一个主 Logo。",
-        "新增独立「关于 OpenTabPilot」信息页，包含项目资料、版本信息、更新记录与许可说明。",
-        "新增完整中英文界面与「跟随系统」语言选项，手动选择后持久化保存。",
-        "新增系统 / 浅色 / 深色三态主题，并实时响应系统外观切换。",
-        "浏览器版白名单改为「来源站点」语义，与油猴脚本 v2.7.2 业务基准保持一致。",
-        "新增统一配置结构与旧版配置迁移，fnt_* 与 v0.1.0 settings 均可继续使用。",
-        "界面中的 Emoji 图标已替换为内联 SVG 图标。"
+        "主界面重构：全局控制卡片成为唯一视觉主体，大尺寸开关配明确的开启/关闭状态。",
+        "新增独立设置页（左上角齿轮进入）：外观、语言、数据与同步、恢复默认、关于。",
+        "新增三色主体配色：6 套预设三色 + 自定义三色（实时预览、HEX 校验、恢复默认值）。",
+        "新增「跟随 Chrome 浏览器颜色」选项；浏览器未提供主题颜色接口时明确禁用并说明原因。",
+        "来源名单支持折叠/展开、搜索（名称/域名/网址）、内层独立滚动，数量徽标居中显示。",
+        "「添加当前网页 / 移除当前网页」移至来源名单顶部；界面名称统一为「来源名单」。",
+        "浏览器扩展版新增基于 chrome.storage.sync 的云同步（分块存储、合并策略、失败不清空本地）；油猴版不提供也不伪造。",
+        "新增来源名单 JSON 导入/导出，支持合并或替换，兼容旧的纯数组格式。",
+        "恢复默认拆分为「外观」与「全部设置」，均需二次确认。",
+        "新增繁体中文与日本語，共支持四种语言。"
       ],
       "en-US": [
-        "Unified Material Design 3 design language across both platforms: one token set, one component set, one colour role system.",
-        "Unified brand assets: toolbar icons, popup brand block, userscript floating entry and panel, and the About page all derive from a single master logo.",
-        "Added a dedicated \"About OpenTabPilot\" information page covering project facts, version, release notes and licensing.",
-        "Added complete Simplified Chinese and English copy plus a \"follow system\" language option that persists after a manual choice.",
-        "Added system / light / dark themes that react live to operating-system appearance changes.",
-        "The browser whitelist now means SOURCE sites, matching the v2.7.2 userscript behaviour baseline.",
-        "Added a unified configuration schema with migration, so legacy fnt_* keys and v0.1.0 settings keep working.",
-        "Replaced emoji glyphs with inline SVG icons."
+        "Main view rebuilt: the global control card is now the single visual focus, with a large switch and explicit on/off states.",
+        "Added a dedicated settings page (gear icon, top-left): appearance, language, data & sync, reset, about.",
+        "Added three-colour accent palettes: six presets plus custom three-colour editing with live preview, HEX validation and reset.",
+        "Added a \"Follow Chrome browser colours\" option; it is disabled with an explanation when the browser exposes no theme-colour API.",
+        "The source list collapses/expands, has live search (name, domain, URL) and its own bounded inner scroll; the count badge is centred.",
+        "Add/remove current page moved to the top of the source list area; UI wording unified as \"Source list\".",
+        "Browser edition adds chrome.storage.sync cloud sync (chunked storage, merge rules, failures never clear local data); the userscript does not fake it.",
+        "Added JSON import/export for the source list with merge or replace, compatible with the old plain-array format.",
+        "Reset is split into appearance and all settings, both behind a confirmation dialog.",
+        "Added Traditional Chinese and Japanese — four languages in total."
       ]
     },
     "highlights": {
       "zh-CN": [
-        "core/policy.js 成为两个平台唯一的拦截判定来源，避免规则漂移。",
-        "core/config.js 统一配置结构、默认值与迁移逻辑。",
-        "i18n/zh-CN.json 与 i18n/en-US.json 结构完全一致，由测试强制校验。",
-        "浏览器版仍为独立 Popup，不向网页注入任何悬浮 UI；油猴版保留悬浮入口、拖动与位置记忆。"
+        "新增共享 UI 应用层 src/ui/app.js：扩展与油猴渲染同一套主界面、设置页与关于页。",
+        "新增 src/core/theme.js：由一组三色生成完整的 MD3 浅色/深色调色 Token。",
+        "新增 src/core/transfer.js（导入导出与合并规则）与 src/core/sync.js（浏览器同步分块读写）。",
+        "配置结构升级为 configVersion 2，旧配置自动迁移，旧字段与 fnt_* 键继续兼容。"
       ],
       "en-US": [
-        "core/policy.js is now the single source of interception decisions for both platforms.",
-        "core/config.js unifies the config schema, defaults and migration.",
-        "i18n/zh-CN.json and i18n/en-US.json are structurally identical; a test enforces key parity.",
-        "The browser build keeps a standalone popup with no injected page UI; the userscript keeps its draggable floating entry and saved panel position."
+        "New shared UI layer src/ui/app.js renders the same main view, settings page and about page on both platforms.",
+        "New src/core/theme.js derives the full MD3 light/dark token set from a three-colour palette.",
+        "New src/core/transfer.js (import/export and merge rules) and src/core/sync.js (chunked browser sync).",
+        "Config schema is now configVersion 2 with automatic migration; legacy fields and fnt_* keys keep working."
       ]
     },
     "known": {
       "zh-CN": [
-        "本轮未执行真实浏览器 / 油猴环境的人工回归测试，仅完成静态检查、单元测试与构建验证。",
-        "油猴版「站点标题自动获取」依赖 GM_xmlhttpRequest，跨域失败时回退显示域名。",
+        "「跟随 Chrome 浏览器颜色」在 Chrome 不可用：Chrome 未向扩展开放主题颜色接口（仅 Firefox 系提供 browser.theme.getCurrent），该开关在 Chrome 内禁用并显示说明。",
+        "本轮未执行真实浏览器 / 油猴环境的人工回归，验证范围为静态检查、单元测试与无头 Chromium 渲染。",
         "仓库尚未声明 LICENSE，信息页如实显示为「待补充」。"
       ],
       "en-US": [
-        "No manual regression run in a real browser or userscript manager was performed in this round; verification is limited to static checks, unit tests and build output.",
-        "Userscript site-title fetching relies on GM_xmlhttpRequest and falls back to the bare domain on failure.",
-        "The repository declares no LICENSE yet; the About page states this honestly instead of inventing one."
+        "\"Follow Chrome browser colours\" is unavailable in Chrome: Chrome exposes no theme-colour API to extensions (only Firefox-family browsers provide browser.theme.getCurrent), so the switch stays disabled there with a note.",
+        "No manual regression run in a real browser or userscript manager was performed this round; verification is limited to static checks, unit tests and headless Chromium rendering.",
+        "The repository declares no LICENSE yet; the About page states this honestly."
       ]
     }
   }

@@ -1179,38 +1179,24 @@
 
 
 /* ==========================================================================
-   OpenTabPilot — browser popup layout
-   Only layout lives here; tokens and components come from design/md3.css.
+   OpenTabPilot — shared application layout & components (round 2)
+   Used by the extension popup and the userscript panel through OpenTabPilotApp.
+   Depends on design/md3.css tokens/components.
    ========================================================================== */
 
-body.otp {
-  width: 384px;
-  min-width: 384px;
-  max-height: 600px;
-  margin: 0;
-  overflow: hidden;
-  background: var(--md-surface);
-  color: var(--md-on-surface);
-  font-size: 14px;
-}
-
-.otp-app {
+.otp .otp-app {
   display: flex;
   flex-direction: column;
-  height: 100%;
-  max-height: 600px;
-}
-
-.otp-view {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
   flex: 1 1 auto;
-  animation: otp-view-in 180ms var(--md-ease);
+  min-height: 0;
 }
 
-.otp-view[hidden] {
-  display: none;
+.otp .otp-view {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  animation: otp-view-in 180ms var(--md-ease);
 }
 
 @keyframes otp-view-in {
@@ -1224,51 +1210,7 @@ body.otp {
   }
 }
 
-.otp .md-top-app-bar {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  padding: 12px 14px 12px 16px;
-}
-
-.otp-brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  flex: 1 1 auto;
-}
-
-.otp-brand-logo {
-  flex: none;
-  display: block;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--md-radius-md);
-}
-
-.otp-brand-copy {
-  min-width: 0;
-}
-
-.otp-brand-name {
-  font-size: 16px;
-  line-height: 22px;
-  font-weight: 600;
-  letter-spacing: 0.1px;
-}
-
-.otp-brand-sub {
-  font-size: 11px;
-  line-height: 15px;
-  letter-spacing: 0.3px;
-  color: var(--md-on-surface-variant);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.otp-scroll {
+.otp .otp-scroll {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
@@ -1276,167 +1218,434 @@ body.otp {
   padding-bottom: 8px;
 }
 
-/* ---- hero ---------------------------------------------------------- */
+/* ---------------------------------------------------------------- top bar */
 
-.otp .otp-hero {
-  margin: 16px 16px 0;
-  padding: 14px 16px 16px;
-}
-
-.otp .otp-hero-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+.otp .otp-topbar {
+  flex: none;
   gap: 8px;
+  padding: 10px 10px 10px 12px;
 }
 
-.otp .otp-hero-main {
+.otp .otp-topbar-brand {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  margin-top: 8px;
-}
-
-.otp .otp-hero-copy {
+  gap: 8px;
+  flex: 1 1 auto;
   min-width: 0;
 }
 
-.otp .otp-hero-copy h1 {
+.otp .otp-topbar-logo {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.otp .otp-topbar-logo svg,
+.otp .otp-topbar-logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.otp .otp-topbar-name {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  letter-spacing: 0.1px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.otp .otp-topbar .md-status {
+  flex: none;
+}
+
+.otp .otp-topbar .md-top-app-bar-title {
+  flex: 1 1 auto;
   font-size: 18px;
   line-height: 24px;
   font-weight: 600;
-  letter-spacing: 0;
 }
 
-.otp .otp-hero-copy p {
-  margin-top: 4px;
-  font-size: 12px;
-  line-height: 17px;
-}
+/* ------------------------------------------------------------------- hero */
 
-.otp .otp-hero .md-status {
-  background: color-mix(in srgb, var(--md-on-primary-container) 12%, transparent);
+.otp .otp-hero {
+  margin: 14px 16px 0;
+  padding: 18px 16px 16px;
+  border-radius: var(--md-radius-xl);
+  background: var(--md-primary-container);
   color: var(--md-on-primary-container);
-}
-
-.otp .otp-hero .md-status-dot {
-  background: var(--md-on-primary-container);
-  opacity: 0.5;
-}
-
-.otp .otp-hero .md-status.is-on .md-status-dot {
-  background: var(--md-primary);
-  opacity: 1;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--md-primary) 22%, transparent);
-}
-
-/* ---- allowlist ----------------------------------------------------- */
-
-.otp .otp-head-tools {
   display: flex;
+  flex-direction: column;
   align-items: center;
   gap: 4px;
+  text-align: center;
 }
 
-.otp .otp-section-hint {
-  margin-bottom: 10px;
-  display: block;
-}
-
-.otp .otp-add-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.otp .otp-add-row .md-button {
-  flex: none;
-  height: 52px;
-  padding: 0 18px;
-}
-
-.otp .otp-supporting {
-  margin-top: 8px;
-  display: block;
-}
-
-.otp .otp-list-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin: 16px 0 6px;
-  font-size: 11px;
+.otp .otp-hero-kicker {
+  font-size: 12px;
+  line-height: 16px;
   font-weight: 600;
   letter-spacing: 0.6px;
-  text-transform: uppercase;
-  color: var(--md-on-surface-variant);
+  opacity: 0.78;
 }
 
-.otp .otp-list-head span:last-child {
-  font-weight: 500;
-  text-transform: none;
+.otp .otp-hero-state {
+  font-size: 27px;
+  line-height: 34px;
+  font-weight: 700;
   letter-spacing: 0.2px;
 }
 
-.otp .md-list-item {
-  width: 100%;
-  border: 0;
-  background: transparent;
-  text-align: left;
-  font: inherit;
-  color: inherit;
-  cursor: default;
+.otp .otp-hero-hint {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.2px;
+  opacity: 0.78;
 }
 
-.otp .otp-host-remove {
-  flex: none;
-  width: 32px;
-  height: 32px;
-  border: 0;
-  border-radius: var(--md-radius-full);
-  background: transparent;
-  color: var(--md-on-surface-variant);
+/* large MD3-style switch used as the primary control */
+
+.otp .otp-switch-xl {
+  position: relative;
+  display: inline-flex;
+  width: 88px;
+  height: 48px;
+  margin: 10px 0 6px;
   cursor: pointer;
+  flex: none;
+}
+
+.otp .otp-switch-xl input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.otp .otp-switch-xl-track {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--md-radius-full);
+  border: 2px solid color-mix(in srgb, var(--md-on-primary-container) 26%, transparent);
+  background: color-mix(in srgb, var(--md-on-primary-container) 10%, transparent);
+  transition: background var(--md-dur) var(--md-ease), border-color var(--md-dur) var(--md-ease);
+}
+
+.otp .otp-switch-xl-thumb {
+  position: absolute;
+  top: 50%;
+  left: 8px;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--md-radius-full);
+  background: color-mix(in srgb, var(--md-on-primary-container) 46%, transparent);
+  transform: translateY(-50%);
+  transition: left var(--md-dur) var(--md-ease), width var(--md-dur) var(--md-ease),
+    height var(--md-dur) var(--md-ease), background var(--md-dur) var(--md-ease);
+}
+
+.otp .otp-switch-xl input:checked ~ .otp-switch-xl-track {
+  background: var(--md-primary);
+  border-color: var(--md-primary);
+}
+
+.otp .otp-switch-xl input:checked ~ .otp-switch-xl-track .otp-switch-xl-thumb {
+  left: 45px;
+  width: 36px;
+  height: 36px;
+  background: var(--md-on-primary);
+}
+
+.otp .otp-switch-xl input:focus-visible ~ .otp-switch-xl-track {
+  outline: 2px solid var(--md-primary);
+  outline-offset: 3px;
+}
+
+/* ------------------------------------------------------------ source list */
+
+.otp .otp-sources {
+  margin-top: 14px;
+}
+
+.otp .otp-source-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 6px;
+  border: 0;
+  border-radius: var(--md-radius-md);
+  background: transparent;
+  color: var(--md-on-surface);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--md-dur) var(--md-ease);
+}
+
+.otp .otp-source-head:hover {
+  background: color-mix(in srgb, var(--md-on-surface) 6%, transparent);
+}
+
+.otp .otp-source-head:focus-visible {
+  outline: 2px solid var(--md-primary);
+  outline-offset: 1px;
+}
+
+.otp .otp-source-title {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  letter-spacing: 0.1px;
+  white-space: nowrap;
+}
+
+/* Count badge: centred purely with flex, independent of digit count. */
+
+.otp .otp-count-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  opacity: 0;
-  transition: opacity var(--md-dur) var(--md-ease), background var(--md-dur) var(--md-ease),
-    color var(--md-dur) var(--md-ease);
+  flex: none;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: var(--md-radius-full);
+  background: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
-.otp .md-list-item:hover .otp-host-remove,
-.otp .otp-host-remove:focus-visible {
-  opacity: 1;
+.otp .otp-source-spacer {
+  flex: 1 1 auto;
 }
 
-.otp .otp-host-remove:hover {
-  background: color-mix(in srgb, var(--md-error) 12%, transparent);
-  color: var(--md-error);
+.otp .otp-source-summary {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.2px;
+  color: var(--md-on-surface-variant);
+  white-space: nowrap;
 }
 
-.otp .otp-host-remove svg {
-  width: 16px;
-  height: 16px;
+.otp .otp-chevron {
+  display: inline-flex;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--md-on-surface-variant);
+  transition: transform var(--md-dur) var(--md-ease);
+}
+
+.otp .otp-chevron svg {
+  width: 100%;
+  height: 100%;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.8;
+  stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-.otp .otp-host-name {
+.otp .otp-chevron.is-open {
+  transform: rotate(180deg);
+}
+
+.otp .otp-chevron-static {
+  transform: rotate(-90deg);
+}
+
+.otp .otp-source-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+/* current page bar (add / remove current page, always above the list) */
+
+.otp .otp-current-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px 12px;
+  border-radius: var(--md-radius-md);
+  background: var(--md-surface-container);
+}
+
+.otp .otp-current-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.otp .otp-current-label {
+  flex: none;
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--md-on-surface-variant);
+}
+
+.otp .otp-current-domain {
+  min-width: 0;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  letter-spacing: 0.1px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.otp .otp-chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: var(--md-radius-full);
+  font-size: 11px;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+}
+
+.otp .otp-chip.is-listed {
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+}
+
+.otp .otp-chip.is-new {
+  background: var(--md-surface-container-highest);
+  color: var(--md-on-surface-variant);
+}
+
+.otp .otp-current-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.otp .otp-current-actions .md-button {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.otp .otp-btn-sm {
+  min-height: 34px;
+  padding: 0 12px;
+  font-size: 12.5px;
+  letter-spacing: 0.2px;
+}
+
+.otp .otp-btn-xs {
+  min-height: 30px;
+  padding: 0 8px;
+  font-size: 12px;
+}
+
+/* search */
+
+.otp .otp-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.otp .otp-search-icon {
+  position: absolute;
+  left: 12px;
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  color: var(--md-on-surface-variant);
+  pointer-events: none;
+}
+
+.otp .otp-search-icon svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.otp .otp-search-input {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px 0 38px;
+  border: 1px solid var(--md-outline);
+  border-radius: var(--md-radius-full);
+  background: transparent;
+  color: var(--md-on-surface);
+  font-size: 13px;
+  line-height: 18px;
+  letter-spacing: 0.2px;
+  outline: none;
+  appearance: none;
+}
+
+.otp .otp-search-input::placeholder {
+  color: var(--md-on-surface-variant);
+}
+
+.otp .otp-search-input:focus {
+  border-color: var(--md-primary);
+  box-shadow: inset 0 0 0 1px var(--md-primary);
+}
+
+/* Bounded inner scroll: the list never grows the page with its item count. */
+
+.otp .otp-source-list {
+  max-height: 212px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px;
+  border-radius: var(--md-radius-md);
+  background: var(--md-surface-container-lowest);
+  border: 1px solid color-mix(in srgb, var(--md-outline-variant) 70%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--md-outline-variant) transparent;
+}
+
+.otp .otp-source-item {
+  padding: 7px 6px 7px 8px;
+  gap: 10px;
+}
+
+.otp .otp-source-name {
   cursor: text;
   border-radius: var(--md-radius-xs);
 }
 
-.otp .otp-host-name:hover {
+.otp .otp-source-name:hover {
   text-decoration: underline dotted color-mix(in srgb, var(--md-on-surface) 45%, transparent);
   text-underline-offset: 3px;
 }
 
-.otp .otp-host-input {
+.otp .otp-rename-input {
   width: 100%;
   height: 26px;
   padding: 0 6px;
@@ -1444,54 +1653,320 @@ body.otp {
   border-radius: var(--md-radius-xs);
   background: var(--md-surface-container-lowest);
   color: var(--md-on-surface);
+  font: inherit;
   font-size: 14px;
   font-weight: 500;
   outline: none;
 }
 
-.otp .otp-current-row {
+.otp .otp-source-remove {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  opacity: 0;
+  transition: opacity var(--md-dur) var(--md-ease), background var(--md-dur) var(--md-ease),
+    color var(--md-dur) var(--md-ease);
+}
+
+.otp .otp-source-item:hover .otp-source-remove,
+.otp .otp-source-remove:focus-visible {
+  opacity: 1;
+}
+
+.otp .otp-source-remove:hover {
+  background: color-mix(in srgb, var(--md-error) 12%, transparent);
+  color: var(--md-error);
+}
+
+.otp .otp-source-list .md-empty {
+  border: 0;
+  padding: 16px 10px;
+}
+
+/* ----------------------------------------------------------------- footer */
+
+.otp .otp-footer {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
+  padding: 16px 20px 12px;
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 0.3px;
+  color: var(--md-on-surface-variant);
+}
+
+.otp .otp-footer-link {
+  min-height: 30px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+/* --------------------------------------------------------------- settings */
+
+.otp .otp-select-wide {
+  width: 164px;
+  max-width: 58%;
+}
+
+.otp .md-row.is-disabled .md-row-title,
+.otp .md-row.is-disabled .md-row-hint {
+  opacity: 0.72;
+}
+
+.otp .otp-palette-card-wrap {
+  padding: 14px 14px 14px;
+  margin-top: 10px;
+}
+
+.otp .otp-palette-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.otp .otp-block-label {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  color: var(--md-on-surface-variant);
+}
+
+.otp .otp-palette-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.otp .otp-palette-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 6px 10px;
+  border: 1.5px solid var(--md-outline-variant);
+  border-radius: var(--md-radius-lg);
+  background: var(--md-surface-container-low);
+  color: var(--md-on-surface);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color var(--md-dur) var(--md-ease), background var(--md-dur) var(--md-ease);
+}
+
+.otp .otp-palette-card:hover {
+  background: var(--md-surface-container-high);
+}
+
+.otp .otp-palette-card.is-selected {
+  border-color: var(--md-primary);
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+}
+
+.otp .otp-palette-swatch {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--md-radius-full);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--md-outline) 30%, transparent),
+    0 1px 2px rgba(0, 0, 0, 0.18);
+}
+
+.otp .otp-palette-name {
+  font-size: 11.5px;
+  line-height: 14px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  text-align: center;
+}
+
+.otp .otp-palette-check {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  color: var(--md-primary);
+}
+
+.otp .otp-palette-check svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.otp .otp-custom-colors {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
   margin-top: 12px;
-  padding-top: 10px;
+  padding-top: 12px;
   border-top: 1px solid var(--md-outline-variant);
 }
 
-.otp .otp-current-domain {
+.otp .otp-custom-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.otp .otp-color-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.otp .otp-color-label {
+  flex: none;
+  width: 56px;
+  font-size: 12.5px;
+  line-height: 18px;
+  font-weight: 500;
+  color: var(--md-on-surface-variant);
+}
+
+.otp .otp-color-picker {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 2px;
+  border: 1px solid var(--md-outline);
+  border-radius: 10px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.otp .otp-color-picker::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.otp .otp-color-picker::-webkit-color-swatch {
+  border: none;
+  border-radius: 7px;
+}
+
+.otp .otp-hex-input {
   flex: 1 1 auto;
   min-width: 0;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--md-outline);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--md-on-surface);
+  font-family: var(--md-mono);
+  font-size: 13px;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  outline: none;
+}
+
+.otp .otp-hex-input:focus {
+  border-color: var(--md-primary);
+  box-shadow: inset 0 0 0 1px var(--md-primary);
+}
+
+.otp .otp-hex-input.is-invalid {
+  border-color: var(--md-error);
+  box-shadow: inset 0 0 0 1px var(--md-error);
+}
+
+.otp .otp-inline-error {
+  display: none;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--md-error);
+}
+
+.otp .otp-inline-error.is-visible {
+  display: block;
+}
+
+.otp .otp-status-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 0 10px;
+}
+
+.otp .otp-status-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--md-radius-full);
+  background: var(--md-outline-variant);
+}
+
+.otp .otp-status-ok {
+  background: var(--md-primary);
+}
+
+.otp .otp-status-error {
+  background: var(--md-error);
+}
+
+.otp .otp-status-idle {
+  background: var(--md-outline);
+}
+
+.otp .otp-status-off {
+  background: var(--md-outline-variant);
+}
+
+.otp .otp-status-text {
   font-size: 12px;
   line-height: 16px;
   color: var(--md-on-surface-variant);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
 
-.otp .otp-small-button {
-  min-height: 32px;
-  padding: 0 12px;
-  font-size: 12px;
+.otp .otp-note {
+  padding: 0 0 10px;
+  font-size: 11.5px;
+  line-height: 16px;
+  letter-spacing: 0.2px;
+  color: var(--md-on-surface-variant);
 }
 
-/* ---- about entry --------------------------------------------------- */
+/* about entry (settings) */
 
 .otp .otp-about-entry {
-  cursor: pointer;
-  background: var(--md-surface-container);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
   padding: 12px;
+  border: 0;
+  border-radius: var(--md-radius-lg);
+  background: var(--md-surface-container);
+  color: var(--md-on-surface);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--md-dur) var(--md-ease);
+}
+
+.otp .otp-about-entry:hover {
+  background: var(--md-surface-container-high);
 }
 
 .otp .otp-about-entry-icon {
   flex: none;
-  width: 32px;
-  height: 32px;
-  border-radius: var(--md-radius-sm);
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
   overflow: hidden;
 }
 
+.otp .otp-about-entry-icon svg,
 .otp .otp-about-entry-icon img {
   display: block;
   width: 100%;
@@ -1504,37 +1979,38 @@ body.otp {
   gap: 1px;
 }
 
-.otp .otp-chevron {
-  flex: none;
-  width: 18px;
-  height: 18px;
-  fill: none;
-  stroke: var(--md-on-surface-variant);
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-/* ---- footer / about scroll ---------------------------------------- */
-
-.otp .otp-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 16px 20px 12px;
-  font-size: 11px;
-  letter-spacing: 0.4px;
-  color: var(--md-on-surface-variant);
-}
-
-.otp .otp-about-scroll {
-  padding: 16px 16px 20px;
-}
-
-.otp #aboutView .md-top-app-bar {
-  padding-left: 8px;
-}
-
-.otp .otp-dialog-confirm {
+.otp .otp-dialog-danger {
   color: var(--md-error);
+}
+
+
+/* ==========================================================================
+   OpenTabPilot — browser popup shell
+   Everything inside the views is styled by design/md3.css, design/about.css
+   and design/app.css (shared with the userscript panel). Only the popup's own
+   viewport constraints live here.
+   ========================================================================== */
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body.otp {
+  width: 384px;
+  max-height: 600px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+  background: var(--md-surface);
+  color: var(--md-on-surface);
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
 }

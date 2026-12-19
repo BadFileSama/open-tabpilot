@@ -1,4 +1,101 @@
-# 测试报告 · v0.2.0 / v2.9.0（2026-12-13）
+# 测试报告
+
+本报告只记录**实际执行过**的检查。未执行的项单独列出，不计入通过。
+
+---
+
+# 第二轮 · v1.1.0（2026-12-19）
+
+## 1. 单元 / 构建测试
+
+命令：`node --test --test-concurrency=1 "tests/*.test.js"`
+
+```text
+# tests 93
+# pass 93
+# fail 0
+```
+
+| 文件 | 覆盖内容 | 用例 |
+| --- | --- | --- |
+| `tests/policy.test.js` | 拦截内核（来源白名单语义、Google、X、YouTube、window.open 等，本轮未改逻辑，仅随构建回归） | 19 |
+| `tests/config.test.js` | 新增 `configVersion 2` 迁移、`accent` 规范化、`sync` 保留、`panelPosition` 仅油猴、旧配置保留自定义名称 | 14 |
+| `tests/theme.test.js` | 新增：HEX 规范化、6 套预设合法性、预设/自定义解析、浅深两套 Token 完整性、**文字对比度阈值断言**、Surface 层级单调、深色继承主色 hue（防回归）、scheme 解析、浏览器主题 API 能力检测与映射 | 16 |
+| `tests/transfer.test.js` | 新增：导出结构、往返恢复、旧数组格式导入、6 类非法输入、合并计数与幂等、替换、预览不改数据 | 8 |
+| `tests/sync.test.js` | 新增：分块与重组、写读往返、空/损坏数据返回 null、缩短后清理旧块、超配额拒绝且不覆盖、浏览器报错拒绝、能力检测 | 7 |
+| `tests/i18n.test.js` | 四语言键集一致、无空值、占位符一致、源码引用键全部存在、动态键（配色名/语言名）存在、**不含「白名单」旧称**、无硬编码 CJK | 9 |
+| `tests/dom.test.js` | DOM 忽略规则（本轮未改） | 7 |
+| `tests/branding.test.js` | 主 Logo 一致、PNG 尺寸、品牌目录唯一 SVG、Popup 品牌资源指向主 Logo | 7 |
+| `tests/build.test.js` | 构建产物清单（含 app.js / theme / transfer / sync）、全部生成 JS `node --check`、Manifest 版本与元数据一致、扩展不注入页面 UI、油猴头部、zip 完整性 | 6 |
+
+构建输出（实际执行 `python scripts/build.py`）：
+
+```text
+i18n OK (4 locales × 183 keys)
+branding OK (logo.svg + 4 derived icons)
+extension -> extension/            (含 app.js、core/{theme,transfer,sync}.js)
+userscript -> dist/opentabpilot.user.js  (219,372 bytes)
+package -> dist/opentabpilot-browser-1.1.0-20261219.zip (65,873 bytes)
+```
+
+## 2. 交互回归（无头 Chromium，真实点击/输入）
+
+用带 `chrome.*` 桩的构建产物页面驱动真实 DOM 事件并断言存储与界面，共 **81 条断言，81 通过**：
+
+- 全局大开关：点击后写入 `enabled=false`、主卡片变「已关闭」、顶栏状态变「保护已暂停」；再点恢复。
+- Google 规则开关：写入配置；关闭时翻页开关自动禁用。
+- 来源名单折叠/展开；数量徽标计算样式为 flex 居中且 `margin-left:0 / transform:none`；内层列表 `max-height` 生效且 `overflow-y:auto`。
+- 搜索：按自定义名称、域名大小写不敏感、完整 URL 命中；无结果空状态；搜索不改数据；清空恢复全部。
+- 当前网页：未加入时「添加」可用；添加后写入列表、状态翻为「已在名单中」、添加按钮禁用；移除弹确认框，取消/确认路径正确。
+- 列表项重命名：内联输入 + 失焦保存为自定义名称（`auto:false`）。
+- 列表项移除：先弹确认框，取消不改数据。
+- 设置页：齿轮进入；7 张配色卡（6 预设 + 自定义）；「跟随浏览器颜色」在无 API 环境禁用且显示说明。
+- 主题：切深色 → 存储 + `otp-dark` + 深色 Token（`--md-surface == #11161A`）；切回浅色。
+- 配色：点「深海靛」→ 存储 preset + `--md-primary == #3B5BA9` + 选中态迁移。
+- 自定义颜色：输入 `#112233` 立即预览并切到自定义 preset；非法值显示行内错误、不污染数据、失焦恢复上次有效值；防抖后持久化。
+- 语言：切到日语即时全量重绘；切回简体。
+- 云同步：开启后写入 `otp_sync_meta`/分块、远端独有域名合并进本地、保留本地数据、状态行显示「已写入浏览器同步存储」。
+- 恢复默认外观：弹确认框；取消无变化；确认后主题/配色/语言回默认、来源名单不变；语言回落「跟随系统」。
+- 恢复全部设置：确认框明确提及来源名单；取消保留名单与同步；确认后名单回到 6 个默认、同步关闭、主题/语言回默认、界面同步刷新。
+- 同步失败路径：把 `chrome.storage.sync.set` 改为拒绝后删除一个来源 → 本地列表仍按操作更新、数据未被清空。
+- 关于页：从设置进入，显示 1.1.0 更新记录；返回设置；再返回主界面。
+
+说明：该交互脚本在 `.workbuddy/uitest.py`（开发期工具，不入库）；它使用真实构建产物和真实 DOM 事件，不是静态快照。
+
+## 3. 渲染核对（无头 Chromium 截图，人工逐张查看）
+
+- Popup：主界面（简中浅色 / 简中深色 / English / 日本語 / 繁體深色 / 关闭态 / 深海靛配色）、来源名单（展开、搜索命中、搜索空态、深色）、设置页（浅色 / 深色 / 深海靛）、关于页。
+- 油猴面板（Shadow DOM，注入 `GM_*` 桩）：主界面（浅色 / 深色 / 日语）、设置页（浅色 / 深色 / 滚动到底）、关于页、来源名单展开。
+- 核对点：大开关开/关两态、配色卡三色圆形分区、自定义颜色行（取色器 + HEX）、设置页分区与层级、折叠头、数量徽标、当前网页操作条、内层滚动列表、同步状态行与说明、页脚版本。
+
+截图归档：`docs/screenshots/r2-*.png`。
+
+## 4. 渲染阶段发现并修复的缺陷
+
+1. 大开关选中态选择器写成兄弟元素（thumb 实际在 track 内）→ 开态拇指不变色不动；改为后代选择器。
+2. `buildTokens` 深色分支把数字 hue 传给只接受 hex 的 `hsl()` → 整组深色 Surface 偏红（#1A1111）；改为 `hslToHex(hue, …)`，并加回归测试断言深色面蓝通道 > 红通道。
+3. `hooks.cloud` 在脚本加载时求值，`syncClient` 尚未赋值 → 扩展版同步卡片永不出现；改为运行时判断。
+4. 设置页「外观」「数据与同步」标题与右侧 kicker 文案重复；重置按钮文案与行标题重复。
+
+## 5. 浏览器 API 兼容性结论
+
+| 能力 | 结论 | 处理 |
+| --- | --- | --- |
+| `chrome.storage.sync` | 存在（`storage` 权限即可）；单条约 8 KB、总计约 100 KB；未登录/关闭同步时仍本地保存、稍后同步；无可靠接口判断登录态 | 分块存储（6000 字符/块）+ 总量预算 90 KB 拒绝；状态文案只说「已写入浏览器同步存储」；需浏览器账号同步才会跨设备 |
+| `chrome.theme.getCurrent` | **Chrome 不提供**（仅 Firefox 系 `browser.theme.getCurrent`） | 能力检测；不支持时开关禁用并显示原因；油猴版隐藏该选项 |
+| 文件导入 | 扩展与油猴均可用 `<input type=file>` + FileReader；取消通过 `cancel` 事件处理 | 导入失败/取消不触碰现有数据 |
+
+## 6. 未执行项（不计入通过）
+
+- 真实 Chrome / Edge 通过 `chrome://extensions` 加载扩展并点击真实网页链接的回归。
+- 真实 Tampermonkey / Violentmonkey 中从 raw 链接安装、自动更新、菜单命令与拖动位置记忆。
+- 两台已登录浏览器账号设备之间 `chrome.storage.sync` 的真实跨设备同步。
+- Firefox 下 `browser.theme.getCurrent` 生效路径（本机只有 Chrome/Edge）。
+- Google / X / YouTube / Gemini 真实站点 DOM 的回归。
+
+---
+
+# 第一轮 · v0.2.0 / v2.9.0（2026-12-13）
 
 本报告只记录**实际执行过**的检查。未执行的项在文末单独列出，不计入通过。
 

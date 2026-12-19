@@ -1,6 +1,7 @@
 /* ==========================================================================
    OpenTabPilot — userscript floating entry + panel shell
-   Loaded after design/md3.css inside the same Shadow DOM.
+   Loaded after design/md3.css, design/about.css and design/app.css inside the
+   same Shadow DOM. Panel contents are rendered by the shared OpenTabPilotApp.
    ========================================================================== */
 
 .otp-fab {
@@ -60,7 +61,7 @@
   bottom: 68px;
   right: 0;
   width: min(384px, calc(100vw - 24px));
-  max-height: min(720px, calc(100vh - 96px));
+  max-height: min(720px, calc(100vh - 120px));
   display: none;
   flex-direction: column;
   overflow: hidden;
@@ -71,6 +72,7 @@
   font-family: var(--md-font);
   font-size: 14px;
   line-height: 1.45;
+  text-align: left;
 }
 
 .otp-panel.is-open {
@@ -87,88 +89,4 @@
     opacity: 1;
     transform: none;
   }
-}
-
-.otp-panel-bar {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 10px 12px 14px;
-  background: var(--md-surface-container);
-  border-bottom: 1px solid var(--md-outline-variant);
-  flex: none;
-}
-
-.otp-panel-logo {
-  flex: none;
-  width: 32px;
-  height: 32px;
-  border-radius: var(--md-radius-sm);
-  overflow: hidden;
-}
-
-.otp-panel-logo svg,
-.otp-panel-logo img {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.otp-panel-titles {
-  min-width: 0;
-  flex: 1 1 auto;
-}
-
-.otp-panel-name {
-  font-size: 15px;
-  line-height: 20px;
-  font-weight: 600;
-  letter-spacing: 0.1px;
-}
-
-.otp-panel-sub {
-  font-size: 11px;
-  line-height: 15px;
-  letter-spacing: 0.3px;
-  color: var(--md-on-surface-variant);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.otp-panel-scroll {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding-bottom: 8px;
-}
-
-.otp-panel-scroll .md-section {
-  padding: 0 14px;
-}
-
-.otp-panel-scroll .md-card-hero {
-  margin: 14px 14px 0;
-}
-
-.otp-panel-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 18px 14px;
-  border-top: 1px solid var(--md-outline-variant);
-  background: var(--md-surface-container-low);
-  font-size: 11px;
-  letter-spacing: 0.4px;
-  color: var(--md-on-surface-variant);
-  flex: none;
-}
-
-.otp-panel-about {
-  padding: 14px 14px 18px;
-}
-
-.otp-fallback-style-anchor {
-  display: none;
 }

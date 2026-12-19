@@ -121,3 +121,63 @@ migrateConfig(raw, legacy, { platform })
 - `content.js` 只做读取：不 `createElement`、不 `attachShadow`、不向页面 `appendChild`。`tests/build.test.js` 直接扫描构建产物断言这一点。
 - `background.js` 不信任消息内容，重新解析并校验协议后才建标签页。
 - 油猴面板全部位于 Shadow DOM，页面 CSS 无法影响它，它也无法影响页面。
+
+
+---
+
+# 第二轮（v1.1.0）架构增量
+
+## 9. 新增模块
+
+```text
+src/core/theme.js     三色 → MD3 Token 推导；预设配色；浏览器主题 API 能力检测
+src/core/transfer.js  来源名单导出（版本化 JSON）/ 导入校验 / 合并 / 替换 / 预览
+src/core/sync.js      chrome.storage.sync 客户端：分块读写、配额预算、陈旧块清理
+src/ui/app.js         共享应用层：主界面 / 设置页 / 关于页的渲染与全部交互
+src/design/app.css    共享应用层样式（两平台同一份）
+```
+
+## 10. 共享 UI 应用层
+
+第二轮把原本分别写在 `browser/popup.js` 与 `userscript/main.js` 里的两套界面逻辑，收敛为 `src/ui/app.js`（`OpenTabPilotApp.create(host)`）：
+
+- App 持有配置对象引用与全部视图状态（main / settings / about），负责渲染、对话框、Snackbar、搜索、重命名、重置、导入导出流程、云端状态展示。
+- 平台只提供 `host`：
+  - `capabilities`：`cloudSync`、`browserTheme`（`supported|unsupported|hidden`）、`fetchTitle`、`hasPanelClose`。
+  - `hooks`：`persist`、`applyTheme(tokens, dark)`、`openTab`、`exportList`、`importList`、`fetchSiteName`、`readBrowserTheme`、`cloud.setEnabled`、`onListChanged`、`onClose`。
+- 浏览器 Popup 的 `popup.js` 变成约 300 行的 Chromium 适配层（chrome.storage.local/sync、tabs 查询、文件下载/读取、theme 探测）。
+- 油猴 `main.js` 保留拦截、`window.open` 桥接、Google 全家桶补丁、拖动/位置记忆、GM 存储、菜单命令；界面全部交给 App，挂载到 Shadow DOM 的 `.otp-panel`。
+- 好处：两平台的界面与交互不可能再各自漂移；本轮 81 条交互断言全部在扩展构建产物上验证，同一份 App 也渲染油猴面板。
+
+## 11. 主题 Token 管线
+
+```text
+config.accent{preset, custom, followBrowser}
+   ├─ preset ∈ 6 套预设 → colors
+   └─ preset === "custom" → custom{primary,secondary,tertiary}
+        ↓（followBrowser 且浏览器支持时，用浏览器主题色覆盖）
+theme.buildTokens(colors, scheme="light"|"dark") → { --md-*: "#RRGGBB" }
+        ↓
+host.applyTheme(tokens, dark)
+   ├─ 扩展：写到 document.body 的 inline style + body.otp-dark
+   └─ 油猴：写到 Shadow DOM 内每个 `.otp` 元素（fab/panel/snackbar/dialog）
+```
+
+浅色/深色各自从同一组三色推导 Surface 层级、容器、描边、on-* 前景色；对比度（onSurface≥7、onSurfaceVariant≥4.5、onPrimary≥4.5 等）与深色面继承主色 hue 由单测断言。
+
+## 12. 配置结构与迁移（configVersion 2）
+
+新增字段：`accent`、`sync`（仅扩展）。`migrateConfig` 对缺字段补默认；`serializeConfig` 写回新结构；油猴旧 `fnt_*` 与扩展 v0.1.0 字段仍走原映射。内部键名 `whitelist` 保留，界面/文档统一「来源名单」。
+
+## 13. 云同步设计（扩展专属）
+
+- 只同步 `whitelist`（规范化后的对象数组），不涉及设置。
+- `write`：JSON → 6000 字符分块；meta 记录 `{v, chunks, count, updatedAt}`；写后删除旧的冗余块；估算 UTF-8 字节（key + JSON 值）超过 90 KB 预算则以 `code:"quota"` 拒绝，且发生在任何写入之前。
+- `read`：按 meta 取块并拼接；缺块/损坏 JSON 返回 null（视作无远端），不抛错。
+- 合并规则与导入一致：并集；已有自定义名称优先；仅未自定义的条目可吸收对端自定义名。
+- `onChanged(area==="sync")` 去抖 350ms 后 `pullAndMerge`，合并后仅当与远端不同才回写，避免回环。
+- 失败只改状态行；任何分支都不会清空本地名单。关闭仅停止同步与监听，不删除云端数据。
+
+## 14. 导入 / 导出
+
+`transfer.js` 与 UI 解耦：导出 `{format, version:1, exportedAt, app, sources:[{domain,name,auto,url}]}`；导入接受该格式与旧数组格式，逐项规范化/去重/数量上限（2000）；UI 在解析成功后用 `previewImport` 计算重叠数并弹「合并 / 替换」选择框，取消或解析失败都不改数据。

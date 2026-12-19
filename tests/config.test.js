@@ -111,8 +111,90 @@ test("serializeConfig produces a stable round-trip payload", () => {
 
 test("system language resolution follows the platform locale", () => {
   assert.equal(config.resolveLanguage("system", "zh-CN"), "zh-CN");
-  assert.equal(config.resolveLanguage("system", "zh-TW"), "zh-CN");
+  assert.equal(config.resolveLanguage("system", "zh-SG"), "zh-CN");
+  assert.equal(config.resolveLanguage("system", "zh-TW"), "zh-TW");
+  assert.equal(config.resolveLanguage("system", "zh-HK"), "zh-TW");
   assert.equal(config.resolveLanguage("system", "en-GB"), "en-US");
+  assert.equal(config.resolveLanguage("system", "ja-JP"), "ja");
   assert.equal(config.resolveLanguage("system", "de-DE"), "en-US");
   assert.equal(config.resolveLanguage("zh-CN", "en-US"), "zh-CN", "an explicit choice always wins");
+  assert.equal(config.resolveLanguage("ja", "zh-CN"), "ja");
+});
+
+test("round-1 configs migrate to configVersion 2 without losing the list", () => {
+  const round1 = {
+    enabled: true,
+    whitelist: [
+      { domain: "github.com", name: "GitHub", auto: true },
+      { domain: "example.org", name: "My Example", auto: false }
+    ],
+    language: "zh-CN",
+    theme: "dark",
+    googleEnabled: true,
+    googlePagingNewTab: false
+  };
+
+  const migrated = config.migrateConfig(round1, null, { platform: "browser" });
+
+  assert.equal(migrated.configVersion, 2);
+  assert.deepEqual(migrated.accent, config.DEFAULT_ACCENT, "missing accent falls back to the default palette");
+  assert.deepEqual(migrated.sync, { enabled: false }, "browser config gains a disabled sync section");
+  assert.equal(migrated.language, "zh-CN");
+  assert.equal(migrated.theme, "dark");
+  assert.deepEqual(
+    migrated.whitelist.map((entry) => [entry.domain, entry.name, entry.auto]),
+    [
+      ["github.com", "GitHub", true],
+      ["example.org", "My Example", false]
+    ],
+    "custom names and the auto flag survive"
+  );
+});
+
+test("userscript configs keep their panel position and stay free of browser sync", () => {
+  const migrated = config.migrateConfig(
+    { panelPosition: { right: 40, bottom: 120 } },
+    { fnt_pos: { right: 1, bottom: 1 } },
+    { platform: "userscript" }
+  );
+  assert.deepEqual(migrated.panelPosition, { right: 40, bottom: 120 });
+  assert.equal("sync" in migrated, false, "sync is a browser-only section");
+});
+
+test("accent normalisation accepts presets and custom colours, rejecting junk", () => {
+  assert.equal(config.normalizeAccent({ preset: "ocean" }).preset, "ocean");
+  assert.equal(config.normalizeAccent({ preset: "custom" }).preset, "custom");
+  assert.equal(config.normalizeAccent({ preset: "neon" }).preset, "default", "unknown preset falls back");
+
+  const custom = config.normalizeAccent({
+    preset: "custom",
+    custom: { primary: "abc", secondary: "zzzzzz", tertiary: "#112233" },
+    followBrowser: true
+  });
+  assert.equal(custom.preset, "custom");
+  assert.equal(custom.custom.primary, "#AABBCC", "3-digit hex expands");
+  assert.equal(custom.custom.secondary, config.DEFAULT_ACCENT.custom.secondary, "invalid hex falls back");
+  assert.equal(custom.custom.tertiary, "#112233");
+  assert.equal(custom.followBrowser, true);
+});
+
+test("sync enabled survives serialization and non-objects reset to off", () => {
+  assert.deepEqual(config.normalizeSync({ enabled: true }), { enabled: true });
+  assert.deepEqual(config.normalizeSync("yes"), { enabled: false });
+  assert.deepEqual(config.normalizeSync(null), { enabled: false });
+
+  const stored = config.migrateConfig(
+    { sync: { enabled: true } },
+    null,
+    { platform: "browser" }
+  );
+  const roundTrip = config.migrateConfig(config.serializeConfig(stored), null, { platform: "browser" });
+  assert.equal(roundTrip.sync.enabled, true);
+  assert.deepEqual(roundTrip.accent, stored.accent);
+});
+
+test("a missing or malformed language value falls back to system", () => {
+  assert.equal(config.normalizeLanguage("ja"), "ja");
+  assert.equal(config.normalizeLanguage("zh-TW"), "zh-TW");
+  assert.equal(config.normalizeLanguage("fr"), "system");
 });

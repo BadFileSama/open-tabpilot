@@ -10,6 +10,7 @@
   /* ------------------------------------------------------------- styles */
   const OTP_MD3_CSS = /*__OTP_MD3_CSS__*/;
   const OTP_ABOUT_CSS = /*__OTP_ABOUT_CSS__*/;
+  const OTP_APP_CSS = /*__OTP_APP_CSS__*/;
   const OTP_PANEL_CSS = /*__OTP_PANEL_CSS__*/;
 
   /* ------------------------------------------------- shared core modules */

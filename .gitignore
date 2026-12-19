@@ -2,6 +2,11 @@ node_modules/
 .DS_Store
 Thumbs.db
 *.log
-/dist/
+
+# dist holds build output; the single-file userscript is the exception because
+# the README install button and @updateURL load it from the raw repo path.
+/dist/*
+!/dist/opentabpilot.user.js
+
 /.build/
 /.workbuddy/
