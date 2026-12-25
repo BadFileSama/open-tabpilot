@@ -73,13 +73,11 @@
   "settings.custom.primary": "主色",
   "settings.custom.secondary": "輔助色",
   "settings.custom.tertiary": "第三色",
+  "settings.custom.quaternary": "強調色",
   "settings.custom.hexAria": "{label}的 HEX 顏色值",
   "settings.custom.pickerAria": "選擇{label}",
   "settings.custom.invalid": "請輸入有效的 HEX 顏色，例如 #526B83",
   "settings.custom.reset": "還原此配色的預設值",
-  "settings.follow.title": "跟隨 Chrome 瀏覽器顏色",
-  "settings.follow.hint": "使用瀏覽器目前主題的顏色作為主題色",
-  "settings.follow.hintUnsupported": "目前瀏覽器未向擴充功能開放主題顏色介面，無法讀取，此選項不可用",
   "settings.language.title": "語言",
   "settings.language.label": "顯示語言",
   "settings.language.system": "跟隨系統",
@@ -181,5 +179,10 @@
   "about.license.none": "未指定（待補充）",
   "about.license.depsNone": "無第三方執行期相依",
   "about.licenseNote": "儲存庫尚未加入 LICENSE 檔案，因此授權狀態如實標示為待補充。",
-  "about.openRepo": "開啟 GitHub 儲存庫"
+  "about.openRepo": "開啟 GitHub 儲存庫",
+  "settings.logs.title": "執行日誌",
+  "settings.logs.hint": "匯出最近的操作與診斷記錄，便於排查問題",
+  "settings.logs.button": "匯出日誌",
+  "settings.logs.done": "已匯出 {count} 筆日誌",
+  "settings.logs.failed": "日誌匯出失敗"
 }

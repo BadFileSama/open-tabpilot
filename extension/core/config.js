@@ -3,7 +3,7 @@
  *
  * One config shape for both platforms:
  *   enabled, whitelist[{domain,name,auto}], language, theme,
- *   accent{preset,custom{primary,secondary,tertiary},followBrowser},
+ *   accent{preset,custom{primary,secondary,tertiary,quaternary}},
  *   googleEnabled, googlePagingNewTab, sync{enabled} (browser), panelPosition (userscript)
  *
  * `configVersion` marks the schema generation; absent means generation 1.
@@ -43,8 +43,7 @@
 
   const DEFAULT_ACCENT = Object.freeze({
     preset: "default",
-    custom: Object.freeze({ primary: "#526B83", secondary: "#A9BCCE", tertiary: "#18232E" }),
-    followBrowser: false
+    custom: Object.freeze({ primary: "#526B83", secondary: "#A9BCCE", tertiary: "#18232E", quaternary: "#B5654A" }),
   });
 
   const THEMES = ["system", "light", "dark"];
@@ -144,9 +143,9 @@
       custom: {
         primary: normalizeHexColor(custom.primary, DEFAULT_ACCENT.custom.primary),
         secondary: normalizeHexColor(custom.secondary, DEFAULT_ACCENT.custom.secondary),
-        tertiary: normalizeHexColor(custom.tertiary, DEFAULT_ACCENT.custom.tertiary)
+        tertiary: normalizeHexColor(custom.tertiary, DEFAULT_ACCENT.custom.tertiary),
+        quaternary: normalizeHexColor(custom.quaternary, DEFAULT_ACCENT.custom.quaternary)
       },
-      followBrowser: source.followBrowser === true
     };
   }
 

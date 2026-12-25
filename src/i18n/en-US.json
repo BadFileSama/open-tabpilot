@@ -73,13 +73,11 @@
   "settings.custom.primary": "Primary",
   "settings.custom.secondary": "Secondary",
   "settings.custom.tertiary": "Tertiary",
+  "settings.custom.quaternary": "Accent",
   "settings.custom.hexAria": "HEX value for {label}",
   "settings.custom.pickerAria": "Pick {label}",
   "settings.custom.invalid": "Enter a valid HEX colour, e.g. #526B83",
   "settings.custom.reset": "Restore this palette’s defaults",
-  "settings.follow.title": "Follow Chrome browser colours",
-  "settings.follow.hint": "Use the browser’s current theme colour as the accent",
-  "settings.follow.hintUnsupported": "This browser does not expose theme colours to extensions, so this option is unavailable",
   "settings.language.title": "Language",
   "settings.language.label": "Display language",
   "settings.language.system": "Follow system",
@@ -181,5 +179,10 @@
   "about.license.none": "Not specified (pending)",
   "about.license.depsNone": "No third-party runtime dependencies",
   "about.licenseNote": "The repository has no LICENSE file yet, so the license is reported as pending rather than invented.",
-  "about.openRepo": "Open GitHub repository"
+  "about.openRepo": "Open GitHub repository",
+  "settings.logs.title": "Activity log",
+  "settings.logs.hint": "Export recent actions and diagnostics for troubleshooting",
+  "settings.logs.button": "Export log",
+  "settings.logs.done": "Exported {count} log entries",
+  "settings.logs.failed": "Log export failed"
 }

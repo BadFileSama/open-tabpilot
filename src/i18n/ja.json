@@ -73,13 +73,11 @@
   "settings.custom.primary": "メインカラー",
   "settings.custom.secondary": "サブカラー",
   "settings.custom.tertiary": "第 3 カラー",
+  "settings.custom.quaternary": "アクセント",
   "settings.custom.hexAria": "{label}の HEX 値",
   "settings.custom.pickerAria": "{label}を選択",
   "settings.custom.invalid": "有効な HEX カラーを入力してください（例：#526B83）",
   "settings.custom.reset": "このパレットの初期値に戻す",
-  "settings.follow.title": "Chrome ブラウザの色に合わせる",
-  "settings.follow.hint": "ブラウザの現在のテーマカラーをメインカラーに使います",
-  "settings.follow.hintUnsupported": "このブラウザは拡張機能にテーマカラーを公開していないため、読み取れず利用できません",
   "settings.language.title": "言語",
   "settings.language.label": "表示言語",
   "settings.language.system": "システムに合わせる",
@@ -181,5 +179,10 @@
   "about.license.none": "未指定（後日記載）",
   "about.license.depsNone": "実行時のサードパーティ依存はありません",
   "about.licenseNote": "リポジトリにはまだ LICENSE ファイルがないため、ライセンスは推測せず「未指定」として表示しています。",
-  "about.openRepo": "GitHub リポジトリを開く"
+  "about.openRepo": "GitHub リポジトリを開く",
+  "settings.logs.title": "実行ログ",
+  "settings.logs.hint": "最近の操作と診断記録を書き出して問題を調査します",
+  "settings.logs.button": "ログを書き出す",
+  "settings.logs.done": "{count} 件のログを書き出しました",
+  "settings.logs.failed": "ログの書き出しに失敗しました"
 }

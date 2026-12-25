@@ -168,14 +168,15 @@ test("accent normalisation accepts presets and custom colours, rejecting junk", 
 
   const custom = config.normalizeAccent({
     preset: "custom",
-    custom: { primary: "abc", secondary: "zzzzzz", tertiary: "#112233" },
+    custom: { primary: "abc", secondary: "zzzzzz", tertiary: "#112233", quaternary: "#445566" },
     followBrowser: true
   });
   assert.equal(custom.preset, "custom");
   assert.equal(custom.custom.primary, "#AABBCC", "3-digit hex expands");
   assert.equal(custom.custom.secondary, config.DEFAULT_ACCENT.custom.secondary, "invalid hex falls back");
   assert.equal(custom.custom.tertiary, "#112233");
-  assert.equal(custom.followBrowser, true);
+  assert.equal(custom.custom.quaternary, "#445566");
+  assert.equal("followBrowser" in custom, false, "legacy followBrowser option is dropped");
 });
 
 test("sync enabled survives serialization and non-objects reset to off", () => {

@@ -39,6 +39,25 @@
 
   /* ------------------------------------------------------------ tiny helpers */
 
+  /**
+   * Trusted Types safe: parse markup with DOMParser and adopt the node with
+   * importNode instead of assigning innerHTML (YouTube and other Google
+   * properties enforce TrustedHTML and would throw on string assignment).
+   */
+  function setMarkup(node, markup) {
+    if (!node) return;
+    const text = String(markup === undefined || markup === null ? "" : markup).trim();
+    if (!text) return;
+    try {
+      const doc = new DOMParser().parseFromString(text, "text/html");
+      const source = doc.body && doc.body.firstElementChild;
+      if (!source) return;
+      node.replaceChildren(document.importNode(source, true));
+    } catch (error) {
+      /* never throw on Trusted Types pages */
+    }
+  }
+
   function el(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -50,7 +69,7 @@
     const button = el("button", "md-icon-button" + (className ? " " + className : ""));
     button.type = "button";
     button.setAttribute("aria-label", label);
-    button.innerHTML = ICONS[name] || "";
+    setMarkup(button, ICONS[name] || "");
     button.addEventListener("click", onClick);
     return button;
   }
@@ -144,7 +163,6 @@
 
     let tokens = {};
     let dark = false;
-    let browserPalette = null;
     let snackbar = null;
     let toastTimer = 0;
     let dialogOpen = null;
@@ -189,10 +207,7 @@
     function applyThemeNow() {
       dark = Theme.resolveScheme(config.theme, systemPrefersDark()) === "dark";
 
-      let colors = Theme.resolveColors(config.accent);
-      if (config.accent.followBrowser && capabilities.browserTheme === "supported" && browserPalette) {
-        colors = browserPalette;
-      }
+      const colors = Theme.resolveColors(config.accent);
       tokens = Theme.buildTokens(colors, dark ? "dark" : "light");
 
       if (hooks.applyTheme) hooks.applyTheme(tokens, dark);
@@ -200,18 +215,6 @@
       if (dialogOpen && dialogOpen.scrim) styleElement(dialogOpen.scrim);
     }
 
-    async function loadBrowserPalette() {
-      if (capabilities.browserTheme !== "supported" || typeof hooks.readBrowserTheme !== "function") {
-        browserPalette = null;
-        return null;
-      }
-      try {
-        browserPalette = await hooks.readBrowserTheme();
-      } catch (error) {
-        browserPalette = null;
-      }
-      return browserPalette;
-    }
 
     /* ---------------------------------------------------------- persistence */
 
@@ -261,7 +264,7 @@
 
         const dialog = el("div", "otp-dialog");
         const iconWrap = el("div", "otp-dialog-icon");
-        iconWrap.innerHTML = ICONS[options.icon || "warn"] || ICONS.warn;
+        setMarkup(iconWrap, ICONS[options.icon || "warn"] || ICONS.warn);
 
         const headline = el("h2", "otp-dialog-headline", options.title);
         headline.id = "otpDialogHeadline";
@@ -476,7 +479,7 @@
 
         const brand = el("div", "otp-topbar-brand");
         const logo = el("span", "otp-topbar-logo");
-        logo.innerHTML = host.logoMarkup || "";
+        setMarkup(logo, host.logoMarkup || "");
         logo.setAttribute("aria-hidden", "true");
         brand.append(logo, el("span", "otp-topbar-name", META.name || "OpenTabPilot"));
         bar.appendChild(brand);
@@ -589,7 +592,7 @@
       head.appendChild(spacer);
       head.appendChild(el("span", "otp-source-summary", t("main.sources.count", { count: config.whitelist.length })));
       const chevron = el("span", "otp-chevron" + (state.sourcesOpen ? " is-open" : ""));
-      chevron.innerHTML = ICONS.chevron;
+      setMarkup(chevron, ICONS.chevron);
       head.appendChild(chevron);
 
       head.addEventListener("click", () => {
@@ -633,7 +636,7 @@
 
       const search = el("label", "otp-search");
       const icon = el("span", "otp-search-icon");
-      icon.innerHTML = ICONS.search;
+      setMarkup(icon, ICONS.search);
       const input = document.createElement("input");
       input.type = "search";
       input.className = "otp-search-input";
@@ -689,11 +692,13 @@
       swatch.style.background =
         "conic-gradient(from 200deg, " +
         colors.primary +
-        " 0 33.333%, " +
+        " 0 25%, " +
         colors.secondary +
-        " 33.333% 66.666%, " +
+        " 25% 50%, " +
         colors.tertiary +
-        " 66.666% 100%)";
+        " 50% 75%, " +
+        colors.quaternary +
+        " 75% 100%)";
       return swatch;
     }
 
@@ -717,7 +722,7 @@
         card.appendChild(el("span", "otp-palette-name", t("settings.palette." + preset.id)));
         if (activePreset === preset.id) {
           const mark = el("span", "otp-palette-check");
-          mark.innerHTML = ICONS.check;
+          setMarkup(mark, ICONS.check);
           card.appendChild(mark);
         }
         card.addEventListener("click", async () => {
@@ -743,7 +748,7 @@
       customCard.appendChild(el("span", "otp-palette-name", t("settings.palette.custom")));
       if (customSelected) {
         const mark = el("span", "otp-palette-check");
-        mark.innerHTML = ICONS.check;
+        setMarkup(mark, ICONS.check);
         customCard.appendChild(mark);
       }
       customCard.addEventListener("click", async () => {
@@ -768,7 +773,8 @@
         config.accent.custom = {
           primary: Theme.DEFAULT_COLORS.primary,
           secondary: Theme.DEFAULT_COLORS.secondary,
-          tertiary: Theme.DEFAULT_COLORS.tertiary
+          tertiary: Theme.DEFAULT_COLORS.tertiary,
+          quaternary: Theme.DEFAULT_COLORS.quaternary
         };
         if (config.accent.preset === "custom") config.accent.preset = "default";
         await persist("toast.palette");
@@ -778,7 +784,7 @@
       head.appendChild(reset);
       custom.appendChild(head);
 
-      const colors = ["primary", "secondary", "tertiary"];
+      const colors = ["primary", "secondary", "tertiary", "quaternary"];
       let errorNode = null;
 
       colors.forEach((key) => {
@@ -809,7 +815,8 @@
           const merged = {
             primary: config.accent.custom.primary,
             secondary: config.accent.custom.secondary,
-            tertiary: config.accent.custom.tertiary
+            tertiary: config.accent.custom.tertiary,
+            quaternary: config.accent.custom.quaternary
           };
           config.accent.preset = "custom";
           config.accent.custom = merged;
@@ -882,7 +889,7 @@
         if (old) old.remove();
         if (selected && entry === target) {
           const mark = el("span", "otp-palette-check");
-          mark.innerHTML = ICONS.check;
+          setMarkup(mark, ICONS.check);
           entry.node.appendChild(mark);
         }
       });
@@ -899,7 +906,7 @@
         if (old) old.remove();
         if (customActive) {
           const mark = el("span", "otp-palette-check");
-          mark.innerHTML = ICONS.check;
+          setMarkup(mark, ICONS.check);
           paletteRefs.customCard.appendChild(mark);
         }
       }
@@ -944,29 +951,6 @@
       const paletteCard = el("div", "md-card otp-palette-card-wrap");
       paletteCard.appendChild(buildPaletteSection());
       section.appendChild(paletteCard);
-
-      /* follow browser colour */
-      const followCard = el("div", "md-card");
-      const supported = capabilities.browserTheme === "supported";
-      const followRow = row(
-        t("settings.follow.title"),
-        supported ? t("settings.follow.hint") : t("settings.follow.hintUnsupported"),
-        switchControl({
-          ariaLabel: t("settings.follow.title"),
-          checked: supported && config.accent.followBrowser === true,
-          disabled: !supported,
-          onChange: async (checked) => {
-            config.accent.followBrowser = checked;
-            if (checked) await loadBrowserPalette();
-            await persist("toast.palette");
-            applyThemeNow();
-            render();
-          }
-        })
-      );
-      if (!supported) followRow.classList.add("is-disabled");
-      followCard.appendChild(followRow);
-      section.appendChild(followCard);
 
       return section;
     }
@@ -1061,6 +1045,23 @@
       exportButton.addEventListener("click", () => runExport());
       ioCard.appendChild(row(t("settings.export.title"), t("settings.export.hint"), exportButton));
       section.appendChild(ioCard);
+
+      const logsCard = el("div", "md-card");
+      const logsButton = el("button", "md-button md-button-text otp-btn-sm", t("settings.logs.button"));
+      logsButton.type = "button";
+      logsButton.addEventListener("click", async () => {
+        try {
+          const Log = globalThis.OpenTabPilotLog;
+          const text = Log ? Log.exportText("OpenTabPilot " + (META.version || "") + " (" + (META.build || META.buildDate || "") + ")") : "";
+          const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+          await hooks.exportLogs(text, "opentabpilot-log-" + stamp + ".log");
+          showToast(t("settings.logs.done", { count: Log ? Log.list().length : 0 }));
+        } catch (error) {
+          showToast(t("settings.logs.failed"));
+        }
+      });
+      logsCard.appendChild(row(t("settings.logs.title"), t("settings.logs.hint"), logsButton));
+      section.appendChild(logsCard);
 
       return section;
     }
@@ -1192,7 +1193,7 @@
       button.setAttribute("aria-label", t("settings.about.aria"));
 
       const iconWrap = el("span", "otp-about-entry-icon");
-      iconWrap.innerHTML = host.logoMarkup || "";
+      setMarkup(iconWrap, host.logoMarkup || "");
       iconWrap.setAttribute("aria-hidden", "true");
 
       const body = el("span", "md-list-item-body");
@@ -1200,7 +1201,7 @@
       body.appendChild(el("span", "md-list-item-subtitle", t("settings.about.hint")));
 
       const chevron = el("span", "otp-chevron otp-chevron-static");
-      chevron.innerHTML = ICONS.chevron;
+      setMarkup(chevron, ICONS.chevron);
 
       button.append(iconWrap, body, chevron);
       button.addEventListener("click", () => {
@@ -1292,13 +1293,6 @@
 
     render();
 
-    if (capabilities.browserTheme === "supported" && config.accent.followBrowser) {
-      loadBrowserPalette().then(() => {
-        applyThemeNow();
-        render();
-      });
-    }
-
     return {
       render: render,
       refresh: render,
@@ -1308,11 +1302,6 @@
       addSource: addSource,
       t: t,
       getLanguage: () => state.language,
-      reloadBrowserTheme: async () => {
-        await loadBrowserPalette();
-        applyThemeNow();
-        render();
-      },
       setCurrentHost: (value) => {
         currentHost = value || "";
         if (state.view === "main") render();

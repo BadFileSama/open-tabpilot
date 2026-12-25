@@ -70,56 +70,34 @@
     return true;
   }
 
-  /** X/Twitter: clicking tweet body text opens the tweet permalink. */
-  function handleTweetText(event, deepTarget) {
-    const textElement = Dom.closestDeep(deepTarget, '[data-testid="tweetText"]');
-    if (!textElement) return false;
+  /**
+   * X/Twitter: tweet body, surrounding click area and the reply/comment control
+   * open the clicked tweet's permalink in a new foreground tab. Media, likes,
+   * retweets, bookmarks, share, inputs and regular anchors keep native/static
+   * behaviour.
+   */
+  function handleXClick(event, deepTarget) {
+    const plan = Dom.classifyXClick(deepTarget, location.origin);
+    if (plan.action === "none" || plan.action === "anchor") return "continue";
+    if (plan.action === "media" || plan.action === "native") return "stop";
+    if (plan.action !== "reply" && plan.action !== "tweet") return "continue";
+    if (event.ctrlKey || event.shiftKey || event.altKey || event.metaKey) return "stop";
 
-    const innerLink = Dom.closestDeep(deepTarget, "a[href]");
-    if (innerLink && textElement.contains(innerLink)) return false;
-
-    const article =
-      textElement.closest('article[data-testid="tweet"]') ||
-      textElement.closest('[data-testid="cellInnerDiv"]');
-    if (!article) return false;
-
-    const links = article.querySelectorAll('a[href*="/status/"]');
-    let statusHref = "";
-
-    for (const link of links) {
-      const href = link.getAttribute("href") || "";
-      if (/\/analytics/.test(href)) continue;
-      if (/\/(photo|video)\/\d+/.test(href)) continue;
-      if (/\/status\/\d+/.test(href)) {
-        statusHref = href;
-        break;
-      }
-    }
-
-    if (!statusHref) return false;
-
-    let targetHref;
-    try {
-      targetHref = new URL(statusHref, location.origin).href;
-    } catch (error) {
-      return false;
-    }
-
+    const selectedText = plan.action === "tweet" && plan.selectionScope ? Dom.selectedTextWithin(plan.selectionScope) : "";
     const decision = Policy.shouldIntercept({
       sourceHref: location.href,
-      targetHref: targetHref,
+      targetHref: plan.url,
       settings: config,
       mode: "x-tweet-text",
-      selectedText: selectionText()
+      selectedText: selectedText
     });
-
-    if (!decision.intercept) return false;
+    if (!decision.intercept || !decision.url) return "stop";
 
     event.preventDefault();
     event.stopPropagation();
     event.stopImmediatePropagation();
     openInNewTab(decision.url);
-    return true;
+    return "stop";
   }
 
   function decisionFor(anchor, event) {
@@ -147,8 +125,7 @@
     if (Policy.isGeminiHost(location.hostname) && handleGemini(event, deepTarget)) return;
 
     if (Policy.isXHost(location.hostname)) {
-      if (Dom.isXMediaClick(deepTarget)) return;
-      if (handleTweetText(event, deepTarget)) return;
+      if (handleXClick(event, deepTarget) === "stop") return;
     }
 
     const anchor = Dom.findAnchor(deepTarget, "a[href]");

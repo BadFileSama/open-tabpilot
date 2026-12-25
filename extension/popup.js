@@ -23,7 +23,6 @@
   let config = Config.defaultConfig({ platform: PLATFORM });
   let app = null;
   let syncClient = null;
-  let browserThemeApi = null;
   let syncPullTimer = 0;
 
   /* ------------------------------------------------------------- accessors */
@@ -184,16 +183,6 @@
     });
   }
 
-  async function readBrowserTheme() {
-    if (!browserThemeApi) return null;
-    try {
-      const theme = await browserThemeApi.getCurrent();
-      return Theme.paletteFromBrowserTheme(theme);
-    } catch (error) {
-      return null;
-    }
-  }
-
   const cloud = {
     async setEnabled(enabled) {
       if (!syncClient) throw new Error("sync unavailable");
@@ -244,8 +233,6 @@
     }
 
     syncClient = Sync.available(window) ? Sync.createClient(chrome.storage.sync) : null;
-    const themeApi = Theme.detectBrowserThemeApi(window);
-    browserThemeApi = themeApi;
 
     const currentHost = await resolveCurrentHost();
 
@@ -263,7 +250,6 @@
       sourcesOpenDefault: false,
       capabilities: {
         cloudSync: Boolean(syncClient),
-        browserTheme: themeApi ? "supported" : "unsupported",
         fetchTitle: false,
         hasPanelClose: false
       },
@@ -272,7 +258,7 @@
         applyTheme: applyTheme,
         exportList: exportList,
         importList: importList,
-        readBrowserTheme: readBrowserTheme,
+        exportLogs: exportList,
         cloud: cloud,
         onListChanged: (list) => {
           pushList(list);
@@ -283,17 +269,6 @@
     document.title = app.t("app.name") || "OpenTabPilot";
     chrome.storage.onChanged.addListener(onStorageChanged);
 
-    if (browserThemeApi && browserThemeApi.onUpdated) {
-      try {
-        browserThemeApi.onUpdated.addListener(() => {
-          if (config.accent.followBrowser) app.reloadBrowserTheme();
-        });
-      } catch (error) {
-        /* older builds without onUpdated are fine */
-      }
-    }
-
-    if (config.accent.followBrowser && browserThemeApi) app.reloadBrowserTheme();
     if (config.sync && config.sync.enabled) pullAndMerge();
   }
 

@@ -75,13 +75,11 @@ window.OTP_I18N = {
     "settings.custom.primary": "主色",
     "settings.custom.secondary": "辅助色",
     "settings.custom.tertiary": "第三色",
+    "settings.custom.quaternary": "强调色",
     "settings.custom.hexAria": "{label}的 HEX 颜色值",
     "settings.custom.pickerAria": "选择{label}",
     "settings.custom.invalid": "请输入有效的 HEX 颜色，例如 #526B83",
     "settings.custom.reset": "恢复此配色的默认值",
-    "settings.follow.title": "跟随 Chrome 浏览器颜色",
-    "settings.follow.hint": "使用浏览器当前主题的颜色作为主体色",
-    "settings.follow.hintUnsupported": "当前浏览器未向扩展开放主题颜色接口，无法读取，此项不可用",
     "settings.language.title": "语言",
     "settings.language.label": "显示语言",
     "settings.language.system": "跟随系统",
@@ -183,7 +181,12 @@ window.OTP_I18N = {
     "about.license.none": "未指定（待补充）",
     "about.license.depsNone": "无第三方运行时依赖",
     "about.licenseNote": "仓库尚未添加 LICENSE 文件，因此许可证状态如实标注为待补充。",
-    "about.openRepo": "打开 GitHub 仓库"
+    "about.openRepo": "打开 GitHub 仓库",
+    "settings.logs.title": "运行日志",
+    "settings.logs.hint": "导出最近的操作与诊断记录，便于排查问题",
+    "settings.logs.button": "导出日志",
+    "settings.logs.done": "已导出 {count} 条日志",
+    "settings.logs.failed": "日志导出失败"
   },
   "zh-TW": {
     "app.name": "OpenTabPilot",
@@ -260,13 +263,11 @@ window.OTP_I18N = {
     "settings.custom.primary": "主色",
     "settings.custom.secondary": "輔助色",
     "settings.custom.tertiary": "第三色",
+    "settings.custom.quaternary": "強調色",
     "settings.custom.hexAria": "{label}的 HEX 顏色值",
     "settings.custom.pickerAria": "選擇{label}",
     "settings.custom.invalid": "請輸入有效的 HEX 顏色，例如 #526B83",
     "settings.custom.reset": "還原此配色的預設值",
-    "settings.follow.title": "跟隨 Chrome 瀏覽器顏色",
-    "settings.follow.hint": "使用瀏覽器目前主題的顏色作為主題色",
-    "settings.follow.hintUnsupported": "目前瀏覽器未向擴充功能開放主題顏色介面，無法讀取，此選項不可用",
     "settings.language.title": "語言",
     "settings.language.label": "顯示語言",
     "settings.language.system": "跟隨系統",
@@ -368,7 +369,12 @@ window.OTP_I18N = {
     "about.license.none": "未指定（待補充）",
     "about.license.depsNone": "無第三方執行期相依",
     "about.licenseNote": "儲存庫尚未加入 LICENSE 檔案，因此授權狀態如實標示為待補充。",
-    "about.openRepo": "開啟 GitHub 儲存庫"
+    "about.openRepo": "開啟 GitHub 儲存庫",
+    "settings.logs.title": "執行日誌",
+    "settings.logs.hint": "匯出最近的操作與診斷記錄，便於排查問題",
+    "settings.logs.button": "匯出日誌",
+    "settings.logs.done": "已匯出 {count} 筆日誌",
+    "settings.logs.failed": "日誌匯出失敗"
   },
   "en-US": {
     "app.name": "OpenTabPilot",
@@ -445,13 +451,11 @@ window.OTP_I18N = {
     "settings.custom.primary": "Primary",
     "settings.custom.secondary": "Secondary",
     "settings.custom.tertiary": "Tertiary",
+    "settings.custom.quaternary": "Accent",
     "settings.custom.hexAria": "HEX value for {label}",
     "settings.custom.pickerAria": "Pick {label}",
     "settings.custom.invalid": "Enter a valid HEX colour, e.g. #526B83",
     "settings.custom.reset": "Restore this palette’s defaults",
-    "settings.follow.title": "Follow Chrome browser colours",
-    "settings.follow.hint": "Use the browser’s current theme colour as the accent",
-    "settings.follow.hintUnsupported": "This browser does not expose theme colours to extensions, so this option is unavailable",
     "settings.language.title": "Language",
     "settings.language.label": "Display language",
     "settings.language.system": "Follow system",
@@ -553,7 +557,12 @@ window.OTP_I18N = {
     "about.license.none": "Not specified (pending)",
     "about.license.depsNone": "No third-party runtime dependencies",
     "about.licenseNote": "The repository has no LICENSE file yet, so the license is reported as pending rather than invented.",
-    "about.openRepo": "Open GitHub repository"
+    "about.openRepo": "Open GitHub repository",
+    "settings.logs.title": "Activity log",
+    "settings.logs.hint": "Export recent actions and diagnostics for troubleshooting",
+    "settings.logs.button": "Export log",
+    "settings.logs.done": "Exported {count} log entries",
+    "settings.logs.failed": "Log export failed"
   },
   "ja": {
     "app.name": "OpenTabPilot",
@@ -630,13 +639,11 @@ window.OTP_I18N = {
     "settings.custom.primary": "メインカラー",
     "settings.custom.secondary": "サブカラー",
     "settings.custom.tertiary": "第 3 カラー",
+    "settings.custom.quaternary": "アクセント",
     "settings.custom.hexAria": "{label}の HEX 値",
     "settings.custom.pickerAria": "{label}を選択",
     "settings.custom.invalid": "有効な HEX カラーを入力してください（例：#526B83）",
     "settings.custom.reset": "このパレットの初期値に戻す",
-    "settings.follow.title": "Chrome ブラウザの色に合わせる",
-    "settings.follow.hint": "ブラウザの現在のテーマカラーをメインカラーに使います",
-    "settings.follow.hintUnsupported": "このブラウザは拡張機能にテーマカラーを公開していないため、読み取れず利用できません",
     "settings.language.title": "言語",
     "settings.language.label": "表示言語",
     "settings.language.system": "システムに合わせる",
@@ -738,7 +745,12 @@ window.OTP_I18N = {
     "about.license.none": "未指定（後日記載）",
     "about.license.depsNone": "実行時のサードパーティ依存はありません",
     "about.licenseNote": "リポジトリにはまだ LICENSE ファイルがないため、ライセンスは推測せず「未指定」として表示しています。",
-    "about.openRepo": "GitHub リポジトリを開く"
+    "about.openRepo": "GitHub リポジトリを開く",
+    "settings.logs.title": "実行ログ",
+    "settings.logs.hint": "最近の操作と診断記録を書き出して問題を調査します",
+    "settings.logs.button": "ログを書き出す",
+    "settings.logs.done": "{count} 件のログを書き出しました",
+    "settings.logs.failed": "ログの書き出しに失敗しました"
   }
 };
 
@@ -749,22 +761,22 @@ window.OTP_META = {
   "license": null,
   "copyright": "© BadFile",
   "copyrightYear": null,
-  "buildDate": "2026-12-19",
+  "buildDate": "2026-12-26",
   "dependencies": [],
   "platforms": {
     "browser": {
-      "version": "1.1.0",
-      "build": "1.1.0-20261219",
+      "version": "1.1.1",
+      "build": "1.1.1-20261226",
       "channel": "stable"
     },
     "userscript": {
-      "version": "1.1.0",
-      "build": "1.1.0-20261219",
+      "version": "1.1.1",
+      "build": "1.1.1-20261226",
       "channel": "stable"
     }
   },
   "release": {
-    "date": "2026-12-19",
+    "date": "2026-12-26",
     "notes": {
       "zh-CN": [
         "主界面重构：全局控制卡片成为唯一视觉主体，大尺寸开关配明确的开启/关闭状态。",

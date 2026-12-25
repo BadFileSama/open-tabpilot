@@ -47,6 +47,7 @@ test("both platform builds are produced by scripts/build.py", { skip: python ? f
     "core/config.js",
     "core/dom.js",
     "core/theme.js",
+    "core/log.js",
     "core/transfer.js",
     "core/sync.js",
     "assets/logo.svg",

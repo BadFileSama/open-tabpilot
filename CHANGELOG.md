@@ -1,5 +1,61 @@
 # Changelog
 
+## v1.1.1 · 浏览器扩展 / 油猴脚本 — 2026-12-26
+
+X 贴文交互与 Google 全家桶悬浮 UI 缺陷修复。
+
+### X / Twitter
+- 重写 X 点击识别（`dom.js` 的 `classifyXClick / resolveXTweetUrl / parseXStatusUrl / isXReplyTarget / isXBlockedControl`），两端事件层共用：
+  - 推文正文、正文周围空白区域均可打开当前贴文详情；
+  - 评论按钮/评论数量（`[data-testid="reply"]` 或 aria-label 为 Reply/回复/回覆/返信）即使没有 `href` 也会解析所属贴文并新标签打开；
+  - 贴文地址优先取所属作用域内的时间戳 / 纯 `/status/<id>` 链接，排除 `/photo/`、`/video/`、`/analytics`；嵌套引用贴文按更深 `[role="group"]` 作用域取被点击那条；支持 x.com 与 twitter.com；
+  - 保留：图片/视频原生灯箱、点赞/转发/书签/分享不接管、输入框与可编辑区不接管、作者头像/用户名/时间戳走普通锚点规则、修饰键与中键沿用原设计、同贴文详情页不重复开、推文内划词不触发新标签（仅当选区落在本次点击的推文文本内）。
+
+### Google 全家桶 / 油猴 UI
+- Host 改为自定义元素 `opentabpilot-host` 并以 `!important` 固定定位/尺寸/变换等关键属性，隔离宿主页面全局 CSS；仍挂载在文档根 `document.documentElement`。
+- 启动先 `clampPosition()` 再应用位置；位置出现 NaN/越界时记录诊断并复位到默认（right 16 / bottom 80）；窗口 resize 与拖动结束都重新校正。
+- 面板宽度与左右偏移按视口钳制，始终依附悬浮按钮且不越出视口。
+- 生命周期：MutationObserver 仅在 host 被移除或内部 FAB/Panel 丢失时做防抖重建（`scheduleRepair`），避免重复创建与循环；重建前清理旧实例与观察器。
+- 分阶段诊断（配置读取/迁移、host 创建、Shadow DOM、FAB、Panel、挂载、位置异常、重建失败）写入共享日志缓冲，不再无限 console 输出。
+
+### 主题与新能力
+- 每套配色新增第 4 个颜色「强调色（quaternary）」：6 套预设与自定义颜色都包含，推导 `--md-quaternary*` Token；配色圆环改为四色分区。
+- 删除「跟随 Chrome 浏览器颜色」选项与相关能力探测（旧配置中的 `followBrowser` 自动忽略）。
+- 新增 **运行日志导出**：`core/log.js` 环形缓冲（上限 400 条），设置 → 数据与同步 → 「导出日志」生成 `.log` 文本。
+
+### 兼容
+- 版本 `1.1.1`（`1.1.1-20261226`），不重置用户配置；`configVersion` 仍为 2，旧 `accent` 自动补第 4 色。
+
+---
+
+## v1.1.1 · 浏览器扩展 / 油猴脚本 — 2026-12-26
+
+X 贴文交互与 Google 全家桶悬浮 UI 缺陷修复。
+
+### X / Twitter
+- 重写 X 点击识别（`dom.js` 的 `classifyXClick / resolveXTweetUrl / parseXStatusUrl / isXReplyTarget / isXBlockedControl`），两端事件层共用：
+  - 推文正文、正文周围空白区域均可打开当前贴文详情；
+  - 评论按钮/评论数量（`[data-testid="reply"]` 或 aria-label 为 Reply/回复/回覆/返信）即使没有 `href` 也会解析所属贴文并新标签打开；
+  - 贴文地址优先取所属作用域内的时间戳 / 纯 `/status/<id>` 链接，排除 `/photo/`、`/video/`、`/analytics`；嵌套引用贴文按更深 `[role="group"]` 作用域取被点击那条；支持 x.com 与 twitter.com；
+  - 保留：图片/视频原生灯箱、点赞/转发/书签/分享不接管、输入框与可编辑区不接管、作者头像/用户名/时间戳走普通锚点规则、修饰键与中键沿用原设计、同贴文详情页不重复开、推文内划词不触发新标签（仅当选区落在本次点击的推文文本内）。
+
+### Google 全家桶 / 油猴 UI
+- Host 改为自定义元素 `opentabpilot-host` 并以 `!important` 固定定位/尺寸/变换等关键属性，隔离宿主页面全局 CSS；仍挂载在文档根 `document.documentElement`。
+- 启动先 `clampPosition()` 再应用位置；位置出现 NaN/越界时记录诊断并复位到默认（right 16 / bottom 80）；窗口 resize 与拖动结束都重新校正。
+- 面板宽度与左右偏移按视口钳制，始终依附悬浮按钮且不越出视口。
+- 生命周期：MutationObserver 仅在 host 被移除或内部 FAB/Panel 丢失时做防抖重建（`scheduleRepair`），避免重复创建与循环；重建前清理旧实例与观察器。
+- 分阶段诊断（配置读取/迁移、host 创建、Shadow DOM、FAB、Panel、挂载、位置异常、重建失败）写入共享日志缓冲，不再无限 console 输出。
+
+### 主题与新能力
+- 每套配色新增第 4 个颜色「强调色（quaternary）」：6 套预设与自定义颜色都包含，推导 `--md-quaternary*` Token；配色圆环改为四色分区。
+- 删除「跟随 Chrome 浏览器颜色」选项与相关能力探测（旧配置中的 `followBrowser` 自动忽略）。
+- 新增 **运行日志导出**：`core/log.js` 环形缓冲（上限 400 条），设置 → 数据与同步 → 「导出日志」生成 `.log` 文本。
+
+### 兼容
+- 版本 `1.1.1`（`1.1.1-20261226`），不重置用户配置；`configVersion` 仍为 2，旧 `accent` 自动补第 4 色。
+
+---
+
 ## v1.1.0 · 浏览器扩展 / 油猴脚本 — 2026-12-19
 
 第二轮 UI 重构与功能扩展。主界面、来源名单、设置、主题与数据能力全面升级，两平台仍共用同一内核与同一 UI 应用层。

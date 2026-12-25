@@ -6,8 +6,8 @@
 [![油猴安装引导](docs/badges/install-guide.svg)](docs/install.md)
 [![安装浏览器扩展](docs/badges/install-extension.svg)](https://github.com/BadFileSama/open-tabpilot/releases/latest)
 
-- 浏览器扩展：`v1.1.0`（`1.1.0-20261219`，Chromium Manifest V3）
-- 油猴脚本：`v1.1.0`（`1.1.0-20261219`）
+- 浏览器扩展：`v1.1.1`（`1.1.1-20261226`，Chromium Manifest V3）
+- 油猴脚本：`v1.1.1`（`1.1.1-20261226`）
 - 业务基准：原油猴脚本 v2.7.2
 - 仓库：<https://github.com/BadFileSama/open-tabpilot>
 - 安装与常见问题：[docs/install.md](docs/install.md)

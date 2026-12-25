@@ -10,8 +10,10 @@ const Policy = window.OpenTabPilotPolicy;
 const Dom = window.OpenTabPilotDom;
 const ConfigAPI = window.OpenTabPilotConfig;
 const AppAPI = window.OpenTabPilotApp;
+const Log = window.OpenTabPilotLog;
 
 const STORAGE_KEY = "otp_config";
+const HOST_TAG = "opentabpilot-host";
 const LEGACY_KEYS = [
   "fnt_enabled",
   "fnt_whitelist",
@@ -30,6 +32,9 @@ let shadow = null;
 let panelNode = null;
 let fabNode = null;
 let panelOpen = false;
+let uiObserver = null;
+let repairTimer = 0;
+let buildingUI = false;
 
 /* ------------------------------------------------------------------ storage */
 
@@ -51,8 +56,14 @@ function loadConfig() {
     raw = GM_getValue(STORAGE_KEY, null);
   } catch (error) {
     raw = null;
+    if (Log) Log.error("config", "read-failed", error);
   }
-  return ConfigAPI.migrateConfig(raw, readLegacy(), { platform: "userscript" });
+  try {
+    return ConfigAPI.migrateConfig(raw, readLegacy(), { platform: "userscript" });
+  } catch (error) {
+    if (Log) Log.error("config", "migrate-failed", error);
+    return ConfigAPI.defaultConfig({ platform: "userscript" });
+  }
 }
 
 function saveConfig(serialized) {
@@ -193,30 +204,104 @@ function fetchSiteName(domain) {
 /* ------------------------------------------------------------------ positioning */
 
 function clampPosition() {
+  const pos = config.panelPosition || (config.panelPosition = { right: 16, bottom: 80 });
+  const vw = Math.max(320, Number(window.innerWidth) || 0);
+  const vh = Math.max(240, Number(window.innerHeight) || 0);
+  const edge = 4;
+  const maxRight = Math.max(edge, vw - 72);
+  const maxBottom = Math.max(edge, vh - 72);
+  const right = Number(pos.right);
+  const bottom = Number(pos.bottom);
+  pos.right = Number.isFinite(right) ? Math.min(Math.max(edge, Math.round(right)), maxRight) : 16;
+  pos.bottom = Number.isFinite(bottom) ? Math.min(Math.max(edge, Math.round(bottom)), maxBottom) : 80;
+  return pos;
+}
+
+/** Inline !important isolation so page/global CSS cannot move or hide the host. */
+function styleHost() {
+  if (!host) return;
   const pos = config.panelPosition;
-  const maxRight = Math.max(0, window.innerWidth - 72);
-  const maxBottom = Math.max(0, window.innerHeight - 72);
-  pos.right = Math.min(Math.max(0, pos.right), maxRight);
-  pos.bottom = Math.min(Math.max(0, pos.bottom), maxBottom);
+  const props = {
+    position: "fixed",
+    right: pos.right + "px",
+    bottom: pos.bottom + "px",
+    left: "auto",
+    top: "auto",
+    width: "auto",
+    height: "auto",
+    "min-width": "0",
+    "min-height": "0",
+    "max-width": "none",
+    "max-height": "none",
+    margin: "0",
+    padding: "0",
+    border: "0",
+    transform: "none",
+    filter: "none",
+    "clip-path": "none",
+    opacity: "1",
+    visibility: "visible",
+    display: "block",
+    overflow: "visible",
+    background: "transparent",
+    "box-sizing": "content-box",
+    "pointer-events": "auto",
+    "z-index": "2147483647"
+  };
+  Object.keys(props).forEach((name) => host.style.setProperty(name, props[name], "important"));
 }
 
 function applyPosition() {
   if (!host) return;
-  host.style.right = config.panelPosition.right + "px";
-  host.style.bottom = config.panelPosition.bottom + "px";
+  clampPosition();
+  host.style.setProperty("right", config.panelPosition.right + "px", "important");
+  host.style.setProperty("bottom", config.panelPosition.bottom + "px", "important");
   layoutPanel();
 }
 
-/**
- * The panel opens upwards from the floating entry, so its max height has to be
- * clamped against the entry position, not just the viewport, or the top of the
- * panel ends up above the fold on short windows.
- */
+/** Keeps the panel inside the viewport and anchored to the floating entry. */
 function layoutPanel() {
   if (!panelNode) return;
-  const headroom = window.innerHeight - config.panelPosition.bottom - 76;
-  const height = Math.max(260, Math.min(720, headroom));
-  panelNode.style.maxHeight = height + "px";
+  const vw = Math.max(320, Number(window.innerWidth) || 0);
+  const vh = Math.max(240, Number(window.innerHeight) || 0);
+  const panelWidth = Math.min(384, vw - 24);
+  panelNode.style.maxHeight = Math.max(200, Math.min(720, vh - config.panelPosition.bottom - 80)) + "px";
+  panelNode.style.width = panelWidth + "px";
+  let shift = 0;
+  if (fabNode) {
+    try {
+      const fabRect = fabNode.getBoundingClientRect();
+      const hostRight = fabRect.right || vw - config.panelPosition.right;
+      if (hostRight - panelWidth < 12) shift = hostRight - (12 + panelWidth);
+      if (hostRight - shift > vw - 12) shift = hostRight - (vw - 12);
+    } catch (error) {
+      /* layout not available yet */
+    }
+  }
+  panelNode.style.right = shift + "px";
+}
+
+function verifyPosition() {
+  if (!fabNode) return false;
+  try {
+    const rect = fabNode.getBoundingClientRect();
+    const vw = Number(window.innerWidth) || 0;
+    const vh = Number(window.innerHeight) || 0;
+    const finite = [rect.left, rect.top, rect.width, rect.height].every((v) => Number.isFinite(v));
+    const inside = finite && rect.width >= 40 && rect.right > 0 && rect.bottom > 0 && rect.left < vw && rect.top < vh;
+    if (!inside) {
+      if (Log) Log.warn("ui", "position-anomaly", { rect: [rect.left, rect.top, rect.width, rect.height], vw, vh, pos: config.panelPosition });
+      config.panelPosition = { right: 16, bottom: 80 };
+      clampPosition();
+      styleHost();
+      layoutPanel();
+      return false;
+    }
+    return true;
+  } catch (error) {
+    if (Log) Log.warn("ui", "position-check-failed", error);
+    return false;
+  }
 }
 
 function setPanelOpen(open) {
@@ -296,6 +381,15 @@ function selectionText() {
   }
 }
 
+/** X diagnostics go to the shared ring buffer (exportable), not the console. */
+function xLog(stage, detail) {
+  if (!Log || stage === "tweetText:decision") {
+    if (Log && stage === "tweetText:decision") Log.info("x", "decision", detail);
+    return;
+  }
+  Log.info("x", stage, detail);
+}
+
 function handleGemini(event, deepTarget) {
   const link = Dom.findGeminiLink(deepTarget);
   if (!link) return false;
@@ -318,50 +412,36 @@ function handleGemini(event, deepTarget) {
   return true;
 }
 
-function handleTweetText(event, deepTarget) {
-  const textElement = Dom.closestDeep(deepTarget, '[data-testid="tweetText"]');
-  if (!textElement) return false;
+/**
+ * X/Twitter: tweet body, surrounding click area and the reply/comment control
+ * open the clicked tweet's permalink in a new foreground tab. Media, likes,
+ * retweets, bookmarks, share, inputs and regular anchors keep native/static
+ * behaviour.
+ */
+function handleXClick(event, deepTarget) {
+  const plan = Dom.classifyXClick(deepTarget, location.origin);
+  if (plan.action === "none" || plan.action === "anchor") return "continue";
+  if (plan.action === "media" || plan.action === "native") return "stop";
+  if (plan.action !== "reply" && plan.action !== "tweet") return "continue";
+  if (event.ctrlKey || event.shiftKey || event.altKey || event.metaKey) return "stop";
 
-  const innerLink = Dom.closestDeep(deepTarget, "a[href]");
-  if (innerLink && textElement.contains(innerLink)) return false;
-
-  const article =
-    textElement.closest('article[data-testid="tweet"]') ||
-    textElement.closest('[data-testid="cellInnerDiv"]');
-  if (!article) return false;
-
-  let statusHref = "";
-  article.querySelectorAll('a[href*="/status/"]').forEach((link) => {
-    if (statusHref) return;
-    const href = link.getAttribute("href") || "";
-    if (/\/analytics/.test(href)) return;
-    if (/\/(photo|video)\/\d+/.test(href)) return;
-    if (/\/status\/\d+/.test(href)) statusHref = href;
-  });
-
-  if (!statusHref) return false;
-
-  let targetHref;
-  try {
-    targetHref = new URL(statusHref, location.origin).href;
-  } catch (error) {
-    return false;
-  }
-
+  const selectedText = plan.action === "tweet" && plan.selectionScope ? Dom.selectedTextWithin(plan.selectionScope) : "";
   const decision = Policy.shouldIntercept({
     sourceHref: location.href,
-    targetHref: targetHref,
+    targetHref: plan.url,
     settings: config,
     mode: "x-tweet-text",
-    selectedText: selectionText()
+    selectedText: selectedText
   });
-  if (!decision.intercept) return false;
+  xLog("tweetText:decision", { target: plan.url, action: plan.action, selected: selectedText.length, intercept: decision.intercept, reason: decision.reason });
+  if (!decision.intercept || !decision.url) return "stop";
+  xLog("tweetText:opened", decision.url);
 
   event.preventDefault();
   event.stopPropagation();
   event.stopImmediatePropagation();
   openTab(decision.url);
-  return true;
+  return "stop";
 }
 
 function handleEvent(event) {
@@ -376,13 +456,18 @@ function handleEvent(event) {
   if (Policy.isGeminiHost(location.hostname) && handleGemini(event, deepTarget)) return;
 
   if (Policy.isXHost(location.hostname)) {
-    if (Dom.isXMediaClick(deepTarget)) return;
-    if (handleTweetText(event, deepTarget)) return;
+    if (handleXClick(event, deepTarget) === "stop") return;
   }
 
   const anchor = Dom.findAnchor(deepTarget, "a[href]");
-  if (!anchor) return;
-  if (Dom.ignoreReason(event, anchor)) return;
+  if (!anchor) {
+    if (Policy.isXHost(location.hostname)) xLog("click:no-anchor", deepTarget && deepTarget.tagName);
+    return;
+  }
+  if (Dom.ignoreReason(event, anchor)) {
+    if (Policy.isXHost(location.hostname)) xLog("click:ignored", Dom.ignoreReason(event, anchor));
+    return;
+  }
 
   const decision = Policy.shouldIntercept({
     sourceHref: location.href,
@@ -392,6 +477,14 @@ function handleEvent(event) {
     anchor: Policy.isGoogleHost(location.hostname) ? Dom.googleAnchorHints(anchor) : null,
     selectedText: selectionText()
   });
+
+  if (Policy.isXHost(location.hostname)) {
+    xLog("link:decision", {
+      target: anchor.href,
+      intercept: decision.intercept,
+      reason: decision.reason
+    });
+  }
 
   if (!decision.intercept || !decision.url) return;
 
@@ -477,77 +570,152 @@ function buildStyleText() {
   return [OTP_MD3_CSS, OTP_ABOUT_CSS, OTP_APP_CSS, OTP_PANEL_CSS].join("\n");
 }
 
-function createUI() {
-  host = document.createElement("div");
-  host.id = "opentabpilot-host";
-  host.style.cssText = "position:fixed;z-index:2147483647;pointer-events:auto;";
-  applyPosition();
-
-  let root = host;
-  try {
-    shadow = host.attachShadow({ mode: "open" });
-    root = shadow;
-  } catch (error) {
-    shadow = null;
-  }
-
-  const style = document.createElement("style");
-  style.textContent = buildStyleText();
-  if (shadow) root.appendChild(style);
-  else (document.head || document.documentElement).appendChild(style);
-
-  fabNode = document.createElement("button");
-  fabNode.type = "button";
-  fabNode.className = "otp-fab otp";
-  fabNode.innerHTML = OTP_LOGO_SVG;
-  const dot = document.createElement("span");
-  dot.className = "otp-fab-dot";
-  fabNode.appendChild(dot);
-  root.appendChild(fabNode);
-
-  panelNode = document.createElement("section");
-  panelNode.className = "otp-panel otp";
-  panelNode.setAttribute("role", "dialog");
-  root.appendChild(panelNode);
-
-  (document.documentElement || document.body).appendChild(host);
-
-  app = AppAPI.create({
-    container: panelNode,
-    overlayContainer: shadow || host,
-    platform: "userscript",
-    chromeStyle: "panel",
-    meta: OTP_META,
-    i18n: OTP_I18N,
-    config: config,
-    currentHost: ConfigAPI.normalizeHost(location.hostname),
-    systemLanguage: navigator.language,
-    logoMarkup: OTP_LOGO_SVG,
-    sourcesOpenDefault: false,
-    capabilities: {
-      cloudSync: false,
-      browserTheme: "hidden",
-      fetchTitle: true,
-      hasPanelClose: true
-    },
-    hooks: {
-      persist: saveConfig,
-      applyTheme: applyThemeToHost,
-      exportList: exportTextFile,
-      importList: pickJsonFile,
-      fetchSiteName: fetchSiteName,
-      onClose: () => setPanelOpen(false)
+function scheduleRepair(reason) {
+  if (repairTimer) return;
+  repairTimer = window.setTimeout(() => {
+    repairTimer = 0;
+    try {
+      if (buildingUI) return;
+      const missingHost = !host || !host.isConnected;
+      const missingInner = shadow && (!shadow.querySelector(".otp-fab") || !shadow.querySelector(".otp-panel"));
+      if (!missingHost && !missingInner) return;
+      if (Log) Log.warn("ui", missingHost ? "host-missing-rebuild" : "inner-missing-rebuild", reason);
+      createUI();
+    } catch (error) {
+      if (Log) Log.error("ui", "rebuild-failed", error);
     }
-  });
+  }, 80);
+}
 
-  installDrag();
-  layoutPanel();
-  updateFabState();
+function observeUI() {
+  if (uiObserver || !document.documentElement || typeof MutationObserver !== "function") return;
+  try {
+    uiObserver = new MutationObserver(() => {
+      if (buildingUI) return;
+      if (!host || !host.isConnected) scheduleRepair("host-removed");
+      else if (shadow && (!shadow.querySelector(".otp-fab") || !shadow.querySelector(".otp-panel"))) scheduleRepair("inner-removed");
+    });
+    uiObserver.observe(document.documentElement, { childList: true });
+  } catch (error) {
+    uiObserver = null;
+    if (Log) Log.warn("ui", "observer-failed", error);
+  }
+}
 
-  window.addEventListener("resize", () => {
+function createUI() {
+  if (buildingUI) return false;
+  buildingUI = true;
+  try {
+    if (uiObserver) {
+      uiObserver.disconnect();
+      uiObserver = null;
+    }
+    const stale = document.getElementById("opentabpilot-host");
+    if (stale) stale.remove();
+    host = null;
+    shadow = null;
+    fabNode = null;
+    panelNode = null;
+    panelOpen = false;
+
+    try {
+      host = document.createElement(HOST_TAG);
+      host.id = "opentabpilot-host";
+    } catch (error) {
+      if (Log) Log.error("ui", "host-create-failed", error);
+      throw error;
+    }
     clampPosition();
-    applyPosition();
-  });
+    styleHost();
+
+    let root = host;
+    try {
+      shadow = host.attachShadow({ mode: "open" });
+      root = shadow;
+    } catch (error) {
+      shadow = null;
+      if (Log) Log.warn("ui", "shadow-unavailable", error);
+    }
+
+    const style = document.createElement("style");
+    style.textContent = buildStyleText();
+    if (shadow) root.appendChild(style);
+    else (document.head || document.documentElement).appendChild(style);
+
+    try {
+      fabNode = document.createElement("button");
+      fabNode.type = "button";
+      fabNode.className = "otp-fab otp";
+      Dom.setMarkup(fabNode, OTP_LOGO_SVG);
+      if (!fabNode.firstElementChild) throw new Error("logo markup missing");
+      const dot = document.createElement("span");
+      dot.className = "otp-fab-dot";
+      fabNode.appendChild(dot);
+      root.appendChild(fabNode);
+    } catch (error) {
+      if (Log) Log.error("ui", "fab-create-failed", error);
+      throw error;
+    }
+
+    try {
+      panelNode = document.createElement("section");
+      panelNode.className = "otp-panel otp";
+      panelNode.setAttribute("role", "dialog");
+      root.appendChild(panelNode);
+    } catch (error) {
+      if (Log) Log.error("ui", "panel-create-failed", error);
+      throw error;
+    }
+
+    const mountTarget = document.documentElement || document.body;
+    if (!mountTarget) {
+      if (Log) Log.error("ui", "host-mount-failed", "document not ready");
+      throw new Error("document not ready");
+    }
+    mountTarget.appendChild(host);
+    if (!host.isConnected) {
+      if (Log) Log.error("ui", "host-mount-failed", "host not connected");
+      throw new Error("host not connected");
+    }
+
+    app = AppAPI.create({
+      container: panelNode,
+      overlayContainer: shadow || host,
+      platform: "userscript",
+      chromeStyle: "panel",
+      meta: OTP_META,
+      i18n: OTP_I18N,
+      config: config,
+      currentHost: ConfigAPI.normalizeHost(location.hostname),
+      systemLanguage: navigator.language,
+      logoMarkup: OTP_LOGO_SVG,
+      sourcesOpenDefault: false,
+      capabilities: {
+        cloudSync: false,
+        fetchTitle: true,
+        hasPanelClose: true
+      },
+      hooks: {
+        persist: saveConfig,
+        applyTheme: applyThemeToHost,
+        exportList: exportTextFile,
+        exportLogs: exportTextFile,
+        importList: pickJsonFile,
+        fetchSiteName: fetchSiteName,
+        onClose: () => setPanelOpen(false)
+      }
+    });
+
+    installDrag();
+    layoutPanel();
+    updateFabState();
+    verifyPosition();
+    observeUI();
+    if (Log) Log.info("ui", "ready", { anchor: HOST_TAG, right: config.panelPosition.right, bottom: config.panelPosition.bottom });
+    return true;
+  } finally {
+    buildingUI = false;
+  }
 }
 
 /* -------------------------------------------------------------------- menus */
@@ -612,9 +780,21 @@ function boot() {
       createUI();
       registerMenus();
     } catch (error) {
-      console.error("[OpenTabPilot] UI failed to initialise", error);
+      if (Log) Log.error("ui", "init-failed", error);
+      else console.error("[OpenTabPilot] UI failed to initialise", error);
     }
   };
+
+  window.addEventListener("resize", () => {
+    try {
+      clampPosition();
+      applyPosition();
+      layoutPanel();
+      verifyPosition();
+    } catch (error) {
+      if (Log) Log.warn("ui", "resize-handle-failed", error);
+    }
+  });
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", startUI, { once: true });

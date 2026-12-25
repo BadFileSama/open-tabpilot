@@ -5,22 +5,22 @@
   "license": null,
   "copyright": "© BadFile",
   "copyrightYear": null,
-  "buildDate": "2026-12-19",
+  "buildDate": "2026-12-26",
   "dependencies": [],
   "platforms": {
     "browser": {
-      "version": "1.1.0",
-      "build": "1.1.0-20261219",
+      "version": "1.1.1",
+      "build": "1.1.1-20261226",
       "channel": "stable"
     },
     "userscript": {
-      "version": "1.1.0",
-      "build": "1.1.0-20261219",
+      "version": "1.1.1",
+      "build": "1.1.1-20261226",
       "channel": "stable"
     }
   },
   "release": {
-    "date": "2026-12-19",
+    "date": "2026-12-26",
     "notes": {
       "zh-CN": [
         "主界面重构：全局控制卡片成为唯一视觉主体，大尺寸开关配明确的开启/关闭状态。",

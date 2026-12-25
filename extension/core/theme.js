@@ -1,7 +1,7 @@
 /**
  * OpenTabPilot accent / theme engine.
  *
- * Turns a three-colour palette (primary, secondary, tertiary) into the MD3
+ * Turns a four-colour palette (primary, secondary, tertiary, quaternary) into the MD3
  * token set used by design/md3.css, for light and dark schemes. Pure and
  * DOM-free so both platforms and the unit tests share one implementation.
  */
@@ -18,21 +18,20 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
 
-  const DEFAULT_COLORS = { primary: "#526B83", secondary: "#A9BCCE", tertiary: "#18232E" };
+  const DEFAULT_COLORS = { primary: "#526B83", secondary: "#A9BCCE", tertiary: "#18232E", quaternary: "#B5654A" };
 
   const PRESETS = [
     { id: "default", colors: DEFAULT_COLORS },
-    { id: "ocean", colors: { primary: "#3B5BA9", secondary: "#9FB3D9", tertiary: "#131C33" } },
-    { id: "forest", colors: { primary: "#3F6B52", secondary: "#A6C1B2", tertiary: "#12231A" } },
-    { id: "amber", colors: { primary: "#8A6218", secondary: "#D8C299", tertiary: "#241B0D" } },
-    { id: "rose", colors: { primary: "#8E4358", secondary: "#D3ABB6", tertiary: "#29121A" } },
-    { id: "violet", colors: { primary: "#5B4B9E", secondary: "#B7AEDB", tertiary: "#18132E" } }
+    { id: "ocean", colors: { primary: "#3B5BA9", secondary: "#9FB3D9", tertiary: "#131C33", quaternary: "#D08A3E" } },
+    { id: "forest", colors: { primary: "#3F6B52", secondary: "#A6C1B2", tertiary: "#12231A", quaternary: "#C9A227" } },
+    { id: "amber", colors: { primary: "#8A6218", secondary: "#D8C299", tertiary: "#241B0D", quaternary: "#3F7CAC" } },
+    { id: "rose", colors: { primary: "#8E4358", secondary: "#D3ABB6", tertiary: "#29121A", quaternary: "#3E8E8A" } },
+    { id: "violet", colors: { primary: "#5B4B9E", secondary: "#B7AEDB", tertiary: "#18132E", quaternary: "#C98A3C" } }
   ];
 
   const DEFAULT_ACCENT = Object.freeze({
     preset: "default",
-    custom: DEFAULT_COLORS,
-    followBrowser: false
+    custom: DEFAULT_COLORS
   });
 
   const THEMES = ["system", "light", "dark"];
@@ -168,7 +167,8 @@
     return {
       primary: normalizeHex(source.primary) || DEFAULT_COLORS.primary,
       secondary: normalizeHex(source.secondary) || DEFAULT_COLORS.secondary,
-      tertiary: normalizeHex(source.tertiary) || DEFAULT_COLORS.tertiary
+      tertiary: normalizeHex(source.tertiary) || DEFAULT_COLORS.tertiary,
+      quaternary: normalizeHex(source.quaternary) || DEFAULT_COLORS.quaternary
     };
   }
 
@@ -177,8 +177,7 @@
     const preset = source.preset === "custom" || isPresetId(source.preset) ? source.preset : "default";
     return {
       preset: preset,
-      custom: normalizeColors(source.custom),
-      followBrowser: source.followBrowser === true
+      custom: normalizeColors(source.custom)
     };
   }
 
@@ -196,6 +195,7 @@
     const p = rgbToHsl(hexToRgb(colors.primary));
     const s = rgbToHsl(hexToRgb(colors.secondary));
     const t = rgbToHsl(hexToRgb(colors.tertiary));
+    const q = rgbToHsl(hexToRgb(colors.quaternary));
     const hue = p.h;
 
     const tokens = {};
@@ -216,6 +216,11 @@
       tokens["--md-on-tertiary"] = pickOn(colors.tertiary, "#0E1419");
       tokens["--md-tertiary-container"] = hsl(colors.tertiary, clamp(t.s, 8, 34), 86);
       tokens["--md-on-tertiary-container"] = hsl(colors.tertiary, clamp(t.s, 10, 40), 13);
+
+      tokens["--md-quaternary"] = colors.quaternary;
+      tokens["--md-on-quaternary"] = pickOn(colors.quaternary, "#0E1419");
+      tokens["--md-quaternary-container"] = hsl(colors.quaternary, clamp(q.s, 20, 60), 90);
+      tokens["--md-on-quaternary-container"] = hsl(colors.quaternary, clamp(q.s, 24, 70), 14);
 
       tokens["--md-surface"] = hsl(colors.primary, 22, 98.6);
       tokens["--md-surface-dim"] = hsl(colors.primary, 16, 86);
@@ -253,6 +258,11 @@
       tokens["--md-tertiary-container"] = hsl(colors.tertiary, 12, 30);
       tokens["--md-on-tertiary-container"] = hsl(colors.tertiary, 12, 90);
 
+      tokens["--md-quaternary"] = hsl(colors.quaternary, clamp(q.s, 26, 68), 76);
+      tokens["--md-on-quaternary"] = hsl(colors.quaternary, 28, 16);
+      tokens["--md-quaternary-container"] = hsl(colors.quaternary, clamp(q.s, 18, 40), 30);
+      tokens["--md-on-quaternary-container"] = hsl(colors.quaternary, 30, 90);
+
       tokens["--md-surface"] = hslToHex(hue, 20, 8.5);
       tokens["--md-surface-dim"] = hslToHex(hue, 18, 7);
       tokens["--md-surface-container-lowest"] = hslToHex(hue, 22, 6.5);
@@ -275,41 +285,6 @@
     }
 
     return tokens;
-  }
-
-  /* --------------------------------------------------- browser theme handoff */
-
-  /**
-   * Feature-detects a browser theme API. Chromium does not expose the active
-   * theme's colours to ordinary extensions (there is no chrome.theme.getCurrent
-   * in Chrome); Firefox's browser.theme.getCurrent does. We only report what
-   * actually exists — the UI disables the option when this returns null.
-   */
-  function detectBrowserThemeApi(scope) {
-    const globalScope = scope || (typeof globalThis !== "undefined" ? globalThis : null);
-    if (!globalScope) return null;
-    const candidates = [globalScope.browser, globalScope.chrome];
-    for (const candidate of candidates) {
-      if (candidate && candidate.theme && typeof candidate.theme.getCurrent === "function") {
-        return candidate.theme;
-      }
-    }
-    return null;
-  }
-
-  /** Maps a WebExtension theme object into our three brand colours. */
-  function paletteFromBrowserTheme(theme) {
-    const colors = theme && theme.colors;
-    if (!colors) return null;
-    const primary = normalizeHex(colors.frame || colors.toolbar || colors.tab_selected || "");
-    if (!primary) return null;
-    const secondary =
-      normalizeHex(colors.tab_line || colors.toolbar_field || colors.ntp_background || "") ||
-      hsl(primary, 40, 72);
-    const tertiary =
-      normalizeHex(colors.tab_text || colors.toolbar_text || colors.sidebar || "") ||
-      hsl(primary, 24, 18);
-    return { primary: primary, secondary: secondary, tertiary: tertiary };
   }
 
   function resolveScheme(themeMode, systemPrefersDark) {
@@ -335,8 +310,6 @@
     normalizeAccent: normalizeAccent,
     resolveColors: resolveColors,
     buildTokens: buildTokens,
-    detectBrowserThemeApi: detectBrowserThemeApi,
-    paletteFromBrowserTheme: paletteFromBrowserTheme,
     resolveScheme: resolveScheme
   };
 });

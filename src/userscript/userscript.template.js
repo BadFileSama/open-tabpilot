@@ -6,6 +6,7 @@
   const OTP_I18N = /*__OTP_I18N__*/;
   const OTP_META = /*__OTP_META__*/;
   const OTP_LOGO_SVG = /*__OTP_LOGO_SVG__*/;
+  const OTP_CHANNEL = /*__OTP_CHANNEL__*/;
 
   /* ------------------------------------------------------------- styles */
   const OTP_MD3_CSS = /*__OTP_MD3_CSS__*/;

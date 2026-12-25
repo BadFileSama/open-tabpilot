@@ -35,7 +35,7 @@ test("hex normalisation accepts short and long forms and rejects junk", () => {
 });
 
 test("the default palette matches the design reference (blue / light grey-blue / deep ink)", () => {
-  assert.deepEqual(theme.DEFAULT_COLORS, { primary: "#526B83", secondary: "#A9BCCE", tertiary: "#18232E" });
+  assert.deepEqual(theme.DEFAULT_COLORS, { primary: "#526B83", secondary: "#A9BCCE", tertiary: "#18232E", quaternary: "#B5654A" });
   const preset = theme.getPreset("default");
   assert.deepEqual(preset.colors, theme.DEFAULT_COLORS);
   assert.equal(config.DEFAULT_ACCENT.custom.primary, theme.DEFAULT_COLORS.primary);
@@ -48,14 +48,14 @@ test("presets are unique, valid hex triples and share the config id list", () =>
   assert.equal(new Set(ids).size, ids.length);
 
   for (const preset of theme.PRESETS) {
-    for (const key of ["primary", "secondary", "tertiary"]) {
+    for (const key of ["primary", "secondary", "tertiary", "quaternary"]) {
       assert.equal(theme.normalizeHex(preset.colors[key]), preset.colors[key], `${preset.id}.${key} must be uppercase hex`);
     }
   }
 });
 
 test("resolveColors prefers the custom set only when the custom preset is active", () => {
-  const custom = { primary: "#112233", secondary: "#445566", tertiary: "#778899" };
+  const custom = { primary: "#112233", secondary: "#445566", tertiary: "#778899", quaternary: "#AA5533" };
   assert.deepEqual(theme.resolveColors({ preset: "custom", custom: custom }), custom);
   assert.deepEqual(theme.resolveColors({ preset: "ocean", custom: custom }), theme.getPreset("ocean").colors);
   assert.deepEqual(theme.resolveColors(null), theme.DEFAULT_COLORS);
@@ -70,15 +70,15 @@ test("normalizeAccent keeps persisted custom colours even while a preset is acti
   const accent = theme.normalizeAccent({
     preset: "forest",
     custom: { primary: "#abc", secondary: "#445566", tertiary: "#12345" },
-    followBrowser: true
   });
   assert.equal(accent.preset, "forest");
   assert.deepEqual(accent.custom, {
     primary: "#AABBCC",
     secondary: "#445566",
-    tertiary: theme.DEFAULT_COLORS.tertiary
+    tertiary: theme.DEFAULT_COLORS.tertiary,
+    quaternary: theme.DEFAULT_COLORS.quaternary
   });
-  assert.equal(accent.followBrowser, true);
+  assert.equal("followBrowser" in accent, false);
 });
 
 test("buildTokens derives a complete light and dark token set for every preset", () => {
@@ -173,28 +173,6 @@ test("scheme resolution honours the mode and the system signal", () => {
   assert.equal(theme.resolveScheme("bogus", true), "dark");
 });
 
-test("browser theme API detection only reports an API that actually exists", () => {
-  assert.equal(theme.detectBrowserThemeApi({}), null);
-  assert.equal(theme.detectBrowserThemeApi({ chrome: {} }), null);
-  assert.equal(theme.detectBrowserThemeApi({ chrome: { theme: {} } }), null);
-
-  const fakeFirefoxTheme = { getCurrent() {}, onUpdated: { addListener() {} } };
-  const scope = { browser: { theme: fakeFirefoxTheme } };
-  assert.equal(theme.detectBrowserThemeApi(scope), fakeFirefoxTheme);
-});
-
-test("browser theme colours map to a three-colour palette only when usable", () => {
-  assert.equal(theme.paletteFromBrowserTheme(null), null);
-  assert.equal(theme.paletteFromBrowserTheme({ colors: {} }), null);
-
-  const palette = theme.paletteFromBrowserTheme({
-    colors: { frame: "#123456", toolbar: "#999999", tab_line: "#abcdef", tab_text: "#111111", ntp_background: "#ffffff" }
-  });
-  assert.equal(palette.primary, "#123456");
-  assert.equal(palette.secondary, "#ABCDEF");
-  assert.equal(palette.tertiary, "#111111");
-});
-
 test("theme maths is pure (no DOM or platform calls)", () => {
   const source = require("node:fs").readFileSync(require("node:path").join(__dirname, "..", "src", "core", "theme.js"), "utf8");
   const code = source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
@@ -211,25 +189,7 @@ test("dark surfaces inherit the palette hue instead of turning neutral or red", 
 });
 
 test("custom colours survive a light/dark round trip unchanged", () => {
-  const custom = { primary: "#112233", secondary: "#AABBCC", tertiary: "#445566" };
-  const light = theme.buildTokens(custom, "light");
-  const dark = theme.buildTokens(custom, "dark");
-  assert.equal(light["--md-primary"], "#112233");
-  assert.notEqual(dark["--md-primary"], "#112233", "dark uses a lighter primary, not the raw seed");
-  assert.deepEqual(theme.resolveColors({ preset: "custom", custom: custom }), custom);
-});
-
-test("dark surfaces inherit the palette hue instead of turning neutral or red", () => {
-  const dark = theme.buildTokens(theme.DEFAULT_COLORS, "dark");
-  const surface = theme.hexToRgb(dark["--md-surface"]);
-  assert.ok(surface[2] > surface[0], "slate-blue palette must yield a cool dark surface (blue channel > red)");
-
-  const ocean = theme.hexToRgb(theme.buildTokens(theme.getPreset("ocean").colors, "dark")["--md-surface"]);
-  assert.ok(ocean[2] > ocean[0], "indigo palette must also yield a cool dark surface");
-});
-
-test("custom colours survive a light/dark round trip unchanged", () => {
-  const custom = { primary: "#112233", secondary: "#AABBCC", tertiary: "#445566" };
+  const custom = { primary: "#112233", secondary: "#AABBCC", tertiary: "#445566", quaternary: "#DD8855" };
   const light = theme.buildTokens(custom, "light");
   const dark = theme.buildTokens(custom, "dark");
   assert.equal(light["--md-primary"], "#112233");

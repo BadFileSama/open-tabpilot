@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         OpenTabPilot
 // @name:zh-CN   OpenTabPilot · 标签页行为控制器
-// @version      1.1.0
+// @version      1.1.1
 // @namespace    https://badfile.cn
 // @description  Force links on source-list sites into a new foreground tab, with MD3 UI, four languages, three-colour themes and list import/export.
 // @description:zh-CN  来源名单内强制新标签页打开链接，MD3 界面、四种语言、多色主题与来源名单导入导出。
@@ -21,15 +21,16 @@
 // @noframes
 // ==/UserScript==
 
-// Built 1.1.0-20261219 from https://github.com/BadFileSama/open-tabpilot
+// Built 1.1.1-20261226 from https://github.com/BadFileSama/open-tabpilot
 
 (function () {
   "use strict";
 
   /* ---------------------------------------------------------------- i18n */
-  const OTP_I18N = {"zh-CN": {"app.name": "OpenTabPilot", "app.tagline": "标签页行为控制器", "app.taglineAbout": "跨平台标签页行为控制器", "app.intro": "OpenTabPilot 在来源名单生效时，把链接强制在新的前台标签页打开，并针对 Google 搜索、X / Twitter、YouTube 与 Gemini 提供专门适配。浏览器扩展与油猴脚本共享同一套配置、规则与视觉语言。", "app.openPanel": "打开 OpenTabPilot 设置面板", "nav.back": "返回", "nav.settings": "设置", "nav.about": "关于", "common.add": "添加", "common.remove": "移除", "common.rename": "重命名", "common.reset": "恢复默认", "common.cancel": "取消", "common.confirm": "确定", "common.close": "关闭", "common.none": "暂无", "common.expand": "展开", "common.collapse": "收起", "status.on": "保护已开启", "status.off": "保护已暂停", "main.global.kicker": "全局控制", "main.global.on": "已开启", "main.global.off": "已关闭", "main.global.hintOn": "来源名单规则正在生效", "main.global.hintOff": "来源名单规则已暂停", "main.global.switchAria": "启用 OpenTabPilot", "main.behavior.kicker": "智能规则", "main.behavior.title": "网站行为", "main.behavior.google.title": "Google 搜索结果", "main.behavior.google.hint": "仅作用于 google 搜索结果页与重定向链接", "main.behavior.google.aria": "控制 Google 搜索结果", "main.behavior.paging.title": "Google 翻页新标签", "main.behavior.paging.hint": "关闭时在当前标签页翻页", "main.behavior.paging.aria": "Google 翻页在新标签页打开", "main.sources.kicker": "自定义规则", "main.sources.title": "来源名单", "main.sources.count": "{count} 个网站", "main.sources.hint": "名单内来源网站的链接会被强制在新标签页打开。", "main.sources.empty": "来源名单还是空的。添加来源网站后，该站点的链接才会被接管。", "main.sources.currentLabel": "当前网页", "main.sources.addCurrent": "添加当前网页", "main.sources.removeCurrent": "移除当前网页", "main.sources.alreadyListed": "已在名单中", "main.sources.notListed": "未加入名单", "main.sources.searchAria": "搜索来源名单", "main.sources.searchPlaceholder": "搜索名称、域名或网址", "main.sources.noMatch": "没有匹配「{query}」的来源", "main.sources.expandAria": "展开来源名单", "main.sources.collapseAria": "收起来源名单", "main.sources.renameAria": "重命名 {domain}", "main.sources.removeAria": "从来源名单移除 {domain}", "main.sources.matchesSubdomains": "同时匹配所有子域名", "main.sources.matchesWildcard": "匹配该域名及其子域名", "main.footer.about": "关于", "settings.title": "设置", "settings.appearance.kicker": "外观", "settings.appearance.title": "外观", "settings.theme.label": "主题模式", "settings.theme.system": "跟随系统", "settings.theme.light": "浅色", "settings.theme.dark": "深色", "settings.palette.label": "主体颜色", "settings.palette.appliedAria": "使用配色：{name}", "settings.palette.default": "晨雾蓝", "settings.palette.ocean": "深海靛", "settings.palette.forest": "松林绿", "settings.palette.amber": "琥珀棕", "settings.palette.rose": "干枯玫瑰", "settings.palette.violet": "暮光紫", "settings.palette.custom": "自定义", "settings.custom.title": "自定义颜色", "settings.custom.primary": "主色", "settings.custom.secondary": "辅助色", "settings.custom.tertiary": "第三色", "settings.custom.hexAria": "{label}的 HEX 颜色值", "settings.custom.pickerAria": "选择{label}", "settings.custom.invalid": "请输入有效的 HEX 颜色，例如 #526B83", "settings.custom.reset": "恢复此配色的默认值", "settings.follow.title": "跟随 Chrome 浏览器颜色", "settings.follow.hint": "使用浏览器当前主题的颜色作为主体色", "settings.follow.hintUnsupported": "当前浏览器未向扩展开放主题颜色接口，无法读取，此项不可用", "settings.language.title": "语言", "settings.language.label": "显示语言", "settings.language.system": "跟随系统", "settings.language.zhCN": "简体中文", "settings.language.zhTW": "繁體中文", "settings.language.en": "English", "settings.language.ja": "日本語", "settings.data.kicker": "数据与同步", "settings.data.title": "数据与同步", "settings.sync.title": "浏览器云同步", "settings.sync.hint": "通过浏览器账号在设备间同步来源名单", "settings.sync.status.off": "未开启", "settings.sync.status.idle": "已开启，等待同步", "settings.sync.status.ok": "已写入浏览器同步存储", "settings.sync.status.error": "同步失败：{reason}", "settings.sync.note": "只同步来源名单，数据写入浏览器自带的同步存储；需要浏览器已登录账号并开启同步才会跨设备生效。", "settings.sync.aria": "启用浏览器云同步", "settings.import.title": "导入来源名单", "settings.import.hint": "从 JSON 文件导入，可选择合并或替换", "settings.import.button": "选择文件", "settings.import.dialogTitle": "如何导入这份名单？", "settings.import.dialogBody": "文件包含 {total} 个来源，其中 {duplicate} 个已在当前名单中。合并会保留现有名单，替换会丢弃当前名单。", "settings.import.merge": "合并导入", "settings.import.replace": "替换导入", "settings.import.doneMerge": "已合并：新增 {added} 个，更新 {updated} 个", "settings.import.doneReplace": "已替换为 {count} 个来源", "settings.export.title": "导出来源名单", "settings.export.hint": "导出为可读 JSON，可用于备份或在其他设备导入", "settings.export.button": "导出 JSON", "settings.export.done": "已导出 {count} 个来源", "settings.export.failed": "导出失败，请重试", "settings.reset.kicker": "数据恢复", "settings.reset.title": "恢复默认", "settings.reset.action": "重置", "settings.reset.appearance": "恢复默认外观", "settings.reset.appearanceHint": "重置主题模式、主体颜色和语言", "settings.reset.all": "恢复全部设置", "settings.reset.allHint": "重置所有选项，包括来源名单", "settings.reset.appearanceTitle": "恢复默认外观？", "settings.reset.appearanceBody": "主题模式、主体颜色和语言将恢复默认；来源名单不受影响。", "settings.reset.allTitle": "恢复全部设置？", "settings.reset.allBody": "所有选项将恢复默认，来源名单会重置为 6 个默认网站，自定义名称一并清除。此操作无法撤销。", "settings.reset.doneAppearance": "已恢复默认外观", "settings.reset.doneAll": "已恢复全部设置", "settings.about.kicker": "关于", "settings.about.title": "关于 OpenTabPilot", "settings.about.hint": "版本信息、项目资料与许可", "settings.about.aria": "打开关于 OpenTabPilot 页面", "dialog.removeTitle": "移除这个来源？", "dialog.removeBody": "移除后，「{domain}」的链接将不再被强制在新标签页打开。", "dialog.removeCurrentTitle": "移除当前网页？", "dialog.removeCurrentBody": "「{domain}」将不再受 OpenTabPilot 控制。", "toast.saved": "设置已保存", "toast.saveFailed": "保存失败，请检查存储权限", "toast.added": "已添加到来源名单", "toast.removed": "已从来源名单移除", "toast.duplicate": "这个域名已经在来源名单中", "toast.invalid": "请输入有效域名，例如 example.com", "toast.enabled": "已启用链接控制", "toast.disabled": "已暂停链接控制", "toast.theme": "主题已更新", "toast.language": "语言已更新", "toast.palette": "主体颜色已更新", "toast.loadFailed": "读取设置失败，当前显示默认配置", "toast.fetchFailed": "未能自动获取站点名称，已使用域名", "toast.syncOn": "浏览器云同步已开启", "toast.syncOff": "浏览器云同步已关闭", "transfer.error.invalidJson": "文件不是有效的 JSON", "transfer.error.wrongFormat": "这不是 OpenTabPilot 导出的来源名单文件", "transfer.error.unsupportedVersion": "文件版本过新，当前版本无法读取", "transfer.error.noSources": "文件里没有可导入的来源", "transfer.error.tooMany": "来源数量超过上限（最多 {count} 条）", "transfer.error.readFailed": "读取文件失败，请重试", "menu.open": "打开设置面板", "menu.toggleEnabled": "切换启用状态", "menu.toggleGoogle": "切换 Google 搜索结果控制", "menu.togglePaging": "切换 Google 翻页新标签", "menu.addCurrent": "把当前站点加入来源名单", "about.intro": "跨平台的标签页行为控制器。浏览器扩展与油猴脚本使用同一套设计语言、品牌资产、配置结构与拦截规则。", "about.project.title": "项目信息", "about.project.name": "项目名称", "about.project.author": "作者", "about.project.repo": "GitHub 仓库", "about.project.version": "当前版本", "about.project.platform": "运行平台", "about.project.channel": "发行渠道", "about.project.build": "构建标识", "about.platform.browser": "浏览器扩展 · Chromium MV3", "about.platform.userscript": "油猴脚本 · Userscript", "about.release.title": "版本信息", "about.release.date": "更新日期", "about.release.notes": "本版更新", "about.release.highlights": "重要功能变更", "about.release.known": "已知问题", "about.license.title": "版权与许可", "about.license.copyright": "版权", "about.license.name": "许可证", "about.license.deps": "第三方依赖", "about.license.none": "未指定（待补充）", "about.license.depsNone": "无第三方运行时依赖", "about.licenseNote": "仓库尚未添加 LICENSE 文件，因此许可证状态如实标注为待补充。", "about.openRepo": "打开 GitHub 仓库"}, "zh-TW": {"app.name": "OpenTabPilot", "app.tagline": "分頁行為控制器", "app.taglineAbout": "跨平台分頁行為控制器", "app.intro": "OpenTabPilot 在來源名單生效時，把連結強制在新的前景分頁開啟，並針對 Google 搜尋、X / Twitter、YouTube 與 Gemini 提供專門調整。瀏覽器擴充功能與油猴腳本共用同一套設定、規則與視覺語彙。", "app.openPanel": "開啟 OpenTabPilot 設定面板", "nav.back": "返回", "nav.settings": "設定", "nav.about": "關於", "common.add": "新增", "common.remove": "移除", "common.rename": "重新命名", "common.reset": "重設", "common.cancel": "取消", "common.confirm": "確定", "common.close": "關閉", "common.none": "無", "common.expand": "展開", "common.collapse": "收合", "status.on": "保護已開啟", "status.off": "保護已暫停", "main.global.kicker": "全域控制", "main.global.on": "已開啟", "main.global.off": "已關閉", "main.global.hintOn": "來源名單規則正在生效", "main.global.hintOff": "來源名單規則已暫停", "main.global.switchAria": "啟用 OpenTabPilot", "main.behavior.kicker": "智慧規則", "main.behavior.title": "網站行為", "main.behavior.google.title": "Google 搜尋結果", "main.behavior.google.hint": "僅作用於 google 搜尋結果頁與重新導向連結", "main.behavior.google.aria": "控制 Google 搜尋結果", "main.behavior.paging.title": "Google 翻頁開新分頁", "main.behavior.paging.hint": "關閉時在目前分頁翻頁", "main.behavior.paging.aria": "Google 翻頁在新分頁開啟", "main.sources.kicker": "自訂規則", "main.sources.title": "來源名單", "main.sources.count": "{count} 個網站", "main.sources.hint": "名單內來源網站的連結會被強制在新分頁開啟。", "main.sources.empty": "來源名單還是空的。新增來源網站後，該網站的連結才會被接手。", "main.sources.currentLabel": "目前網頁", "main.sources.addCurrent": "新增目前網頁", "main.sources.removeCurrent": "移除目前網頁", "main.sources.alreadyListed": "已在名單中", "main.sources.notListed": "未加入名單", "main.sources.searchAria": "搜尋來源名單", "main.sources.searchPlaceholder": "搜尋名稱、網域或網址", "main.sources.noMatch": "找不到符合「{query}」的來源", "main.sources.expandAria": "展開來源名單", "main.sources.collapseAria": "收合來源名單", "main.sources.renameAria": "重新命名 {domain}", "main.sources.removeAria": "從來源名單移除 {domain}", "main.sources.matchesSubdomains": "同時比對所有子網域", "main.sources.matchesWildcard": "比對該網域及其子網域", "main.footer.about": "關於", "settings.title": "設定", "settings.appearance.kicker": "外觀", "settings.appearance.title": "外觀", "settings.theme.label": "主題模式", "settings.theme.system": "跟隨系統", "settings.theme.light": "淺色", "settings.theme.dark": "深色", "settings.palette.label": "主題色", "settings.palette.appliedAria": "使用配色：{name}", "settings.palette.default": "晨霧藍", "settings.palette.ocean": "深海靛", "settings.palette.forest": "松林綠", "settings.palette.amber": "琥珀棕", "settings.palette.rose": "乾燥玫瑰", "settings.palette.violet": "暮光紫", "settings.palette.custom": "自訂", "settings.custom.title": "自訂顏色", "settings.custom.primary": "主色", "settings.custom.secondary": "輔助色", "settings.custom.tertiary": "第三色", "settings.custom.hexAria": "{label}的 HEX 顏色值", "settings.custom.pickerAria": "選擇{label}", "settings.custom.invalid": "請輸入有效的 HEX 顏色，例如 #526B83", "settings.custom.reset": "還原此配色的預設值", "settings.follow.title": "跟隨 Chrome 瀏覽器顏色", "settings.follow.hint": "使用瀏覽器目前主題的顏色作為主題色", "settings.follow.hintUnsupported": "目前瀏覽器未向擴充功能開放主題顏色介面，無法讀取，此選項不可用", "settings.language.title": "語言", "settings.language.label": "顯示語言", "settings.language.system": "跟隨系統", "settings.language.zhCN": "简体中文", "settings.language.zhTW": "繁體中文", "settings.language.en": "English", "settings.language.ja": "日本語", "settings.data.kicker": "資料與同步", "settings.data.title": "資料與同步", "settings.sync.title": "瀏覽器雲端同步", "settings.sync.hint": "透過瀏覽器帳號在裝置間同步來源名單", "settings.sync.status.off": "未開啟", "settings.sync.status.idle": "已開啟，等待同步", "settings.sync.status.ok": "已寫入瀏覽器同步儲存空間", "settings.sync.status.error": "同步失敗：{reason}", "settings.sync.note": "只同步來源名單，資料寫入瀏覽器內建的同步儲存空間；需要瀏覽器已登入帳號並開啟同步才會跨裝置生效。", "settings.sync.aria": "啟用瀏覽器雲端同步", "settings.import.title": "匯入來源名單", "settings.import.hint": "從 JSON 檔案匯入，可選擇合併或取代", "settings.import.button": "選擇檔案", "settings.import.dialogTitle": "要如何匯入這份名單？", "settings.import.dialogBody": "檔案包含 {total} 個來源，其中 {duplicate} 個已在目前名單中。合併會保留現有名單，取代會捨棄目前名單。", "settings.import.merge": "合併匯入", "settings.import.replace": "取代匯入", "settings.import.doneMerge": "已合併：新增 {added} 個，更新 {updated} 個", "settings.import.doneReplace": "已取代為 {count} 個來源", "settings.export.title": "匯出來源名單", "settings.export.hint": "匯出為可讀 JSON，可用於備份或在其他裝置匯入", "settings.export.button": "匯出 JSON", "settings.export.done": "已匯出 {count} 個來源", "settings.export.failed": "匯出失敗，請重試", "settings.reset.kicker": "資料還原", "settings.reset.title": "重設", "settings.reset.action": "重設", "settings.reset.appearance": "還原預設外觀", "settings.reset.appearanceHint": "重設主題模式、主題色和語言", "settings.reset.all": "還原所有設定", "settings.reset.allHint": "重設所有選項，包括來源名單", "settings.reset.appearanceTitle": "還原預設外觀？", "settings.reset.appearanceBody": "主題模式、主題色和語言將還原為預設；來源名單不受影響。", "settings.reset.allTitle": "還原所有設定？", "settings.reset.allBody": "所有選項將還原為預設，來源名單會重設為 6 個預設網站，自訂名稱一併清除。此操作無法復原。", "settings.reset.doneAppearance": "已還原預設外觀", "settings.reset.doneAll": "已還原所有設定", "settings.about.kicker": "關於", "settings.about.title": "關於 OpenTabPilot", "settings.about.hint": "版本資訊、專案資料與授權", "settings.about.aria": "開啟關於 OpenTabPilot 頁面", "dialog.removeTitle": "移除這個來源？", "dialog.removeBody": "移除後，「{domain}」的連結將不再被強制在新分頁開啟。", "dialog.removeCurrentTitle": "移除目前網頁？", "dialog.removeCurrentBody": "「{domain}」將不再受 OpenTabPilot 控制。", "toast.saved": "設定已儲存", "toast.saveFailed": "儲存失敗，請檢查儲存空間權限", "toast.added": "已新增至來源名單", "toast.removed": "已從來源名單移除", "toast.duplicate": "這個網域已經在來源名單中", "toast.invalid": "請輸入有效網域，例如 example.com", "toast.enabled": "已啟用連結控制", "toast.disabled": "已暫停連結控制", "toast.theme": "主題已更新", "toast.language": "語言已更新", "toast.palette": "主題色已更新", "toast.loadFailed": "讀取設定失敗，目前顯示預設設定", "toast.fetchFailed": "無法自動取得網站名稱，已使用網域", "toast.syncOn": "瀏覽器雲端同步已開啟", "toast.syncOff": "瀏覽器雲端同步已關閉", "transfer.error.invalidJson": "檔案不是有效的 JSON", "transfer.error.wrongFormat": "這不是 OpenTabPilot 匯出的來源名單檔案", "transfer.error.unsupportedVersion": "檔案版本過新，目前版本無法讀取", "transfer.error.noSources": "檔案裡沒有可匯入的來源", "transfer.error.tooMany": "來源數量超過上限（最多 {count} 筆）", "transfer.error.readFailed": "讀取檔案失敗，請重試", "menu.open": "開啟設定面板", "menu.toggleEnabled": "切換啟用狀態", "menu.toggleGoogle": "切換 Google 搜尋結果控制", "menu.togglePaging": "切換 Google 翻頁開新分頁", "menu.addCurrent": "把目前網站加入來源名單", "about.intro": "跨平台的分頁行為控制器。瀏覽器擴充功能與油猴腳本使用同一套設計語言、品牌資產、設定結構與攔截規則。", "about.project.title": "專案資訊", "about.project.name": "專案名稱", "about.project.author": "作者", "about.project.repo": "GitHub 儲存庫", "about.project.version": "目前版本", "about.project.platform": "執行平台", "about.project.channel": "發行管道", "about.project.build": "建置識別", "about.platform.browser": "瀏覽器擴充功能 · Chromium MV3", "about.platform.userscript": "油猴腳本 · Userscript", "about.release.title": "版本資訊", "about.release.date": "更新日期", "about.release.notes": "本版更新", "about.release.highlights": "重要功能變更", "about.release.known": "已知問題", "about.license.title": "版權與授權", "about.license.copyright": "版權", "about.license.name": "授權條款", "about.license.deps": "第三方相依元件", "about.license.none": "未指定（待補充）", "about.license.depsNone": "無第三方執行期相依", "about.licenseNote": "儲存庫尚未加入 LICENSE 檔案，因此授權狀態如實標示為待補充。", "about.openRepo": "開啟 GitHub 儲存庫"}, "en-US": {"app.name": "OpenTabPilot", "app.tagline": "Tab behaviour controller", "app.taglineAbout": "Cross-platform tab behaviour controller", "app.intro": "OpenTabPilot forces links into a new foreground tab whenever the source site is on your source list, with dedicated handling for Google Search, X / Twitter, YouTube and Gemini. The extension and the userscript share one config, one rule engine and one visual language.", "app.openPanel": "Open OpenTabPilot settings", "nav.back": "Back", "nav.settings": "Settings", "nav.about": "About", "common.add": "Add", "common.remove": "Remove", "common.rename": "Rename", "common.reset": "Reset", "common.cancel": "Cancel", "common.confirm": "Confirm", "common.close": "Close", "common.none": "None", "common.expand": "Expand", "common.collapse": "Collapse", "status.on": "Protection on", "status.off": "Protection paused", "main.global.kicker": "Global control", "main.global.on": "On", "main.global.off": "Off", "main.global.hintOn": "Source list rules are active", "main.global.hintOff": "Source list rules are paused", "main.global.switchAria": "Enable OpenTabPilot", "main.behavior.kicker": "Smart rules", "main.behavior.title": "Site behaviour", "main.behavior.google.title": "Google search results", "main.behavior.google.hint": "Only affects Google result pages and redirect links", "main.behavior.google.aria": "Control Google search results", "main.behavior.paging.title": "Google pagination in new tab", "main.behavior.paging.hint": "When off, pagination stays in this tab", "main.behavior.paging.aria": "Open Google pagination in a new tab", "main.sources.kicker": "Custom rules", "main.sources.title": "Source list", "main.sources.count": "{count} sites", "main.sources.hint": "Links on sites in this list are forced into a new tab.", "main.sources.empty": "The source list is empty. Add a source site and its links will be handled.", "main.sources.currentLabel": "Current page", "main.sources.addCurrent": "Add current page", "main.sources.removeCurrent": "Remove current page", "main.sources.alreadyListed": "Already listed", "main.sources.notListed": "Not listed", "main.sources.searchAria": "Search the source list", "main.sources.searchPlaceholder": "Search name, domain or URL", "main.sources.noMatch": "No source matches “{query}”", "main.sources.expandAria": "Expand the source list", "main.sources.collapseAria": "Collapse the source list", "main.sources.renameAria": "Rename {domain}", "main.sources.removeAria": "Remove {domain} from the source list", "main.sources.matchesSubdomains": "Also matches all subdomains", "main.sources.matchesWildcard": "Matches this domain and its subdomains", "main.footer.about": "About", "settings.title": "Settings", "settings.appearance.kicker": "Appearance", "settings.appearance.title": "Appearance", "settings.theme.label": "Theme mode", "settings.theme.system": "Follow system", "settings.theme.light": "Light", "settings.theme.dark": "Dark", "settings.palette.label": "Accent colour", "settings.palette.appliedAria": "Use palette: {name}", "settings.palette.default": "Morning Mist", "settings.palette.ocean": "Deep Ocean", "settings.palette.forest": "Pine Forest", "settings.palette.amber": "Amber", "settings.palette.rose": "Dusty Rose", "settings.palette.violet": "Twilight Violet", "settings.palette.custom": "Custom", "settings.custom.title": "Custom colours", "settings.custom.primary": "Primary", "settings.custom.secondary": "Secondary", "settings.custom.tertiary": "Tertiary", "settings.custom.hexAria": "HEX value for {label}", "settings.custom.pickerAria": "Pick {label}", "settings.custom.invalid": "Enter a valid HEX colour, e.g. #526B83", "settings.custom.reset": "Restore this palette’s defaults", "settings.follow.title": "Follow Chrome browser colours", "settings.follow.hint": "Use the browser’s current theme colour as the accent", "settings.follow.hintUnsupported": "This browser does not expose theme colours to extensions, so this option is unavailable", "settings.language.title": "Language", "settings.language.label": "Display language", "settings.language.system": "Follow system", "settings.language.zhCN": "简体中文", "settings.language.zhTW": "繁體中文", "settings.language.en": "English", "settings.language.ja": "日本語", "settings.data.kicker": "Data & sync", "settings.data.title": "Data & sync", "settings.sync.title": "Browser cloud sync", "settings.sync.hint": "Sync the source list across devices through your browser account", "settings.sync.status.off": "Off", "settings.sync.status.idle": "On, waiting to sync", "settings.sync.status.ok": "Written to browser sync storage", "settings.sync.status.error": "Sync failed: {reason}", "settings.sync.note": "Only the source list is synced, into the browser’s own sync storage. It reaches other devices when the browser is signed in with sync enabled.", "settings.sync.aria": "Enable browser cloud sync", "settings.import.title": "Import source list", "settings.import.hint": "Import from a JSON file, merging or replacing", "settings.import.button": "Choose file", "settings.import.dialogTitle": "How should this list be imported?", "settings.import.dialogBody": "The file has {total} sources, {duplicate} of which are already in your list. Merge keeps your current list; replace discards it.", "settings.import.merge": "Merge", "settings.import.replace": "Replace", "settings.import.doneMerge": "Merged: {added} added, {updated} updated", "settings.import.doneReplace": "Replaced with {count} sources", "settings.export.title": "Export source list", "settings.export.hint": "Export readable JSON for backup or import on another device", "settings.export.button": "Export JSON", "settings.export.done": "Exported {count} sources", "settings.export.failed": "Export failed, please try again", "settings.reset.kicker": "Recovery", "settings.reset.title": "Reset", "settings.reset.action": "Reset", "settings.reset.appearance": "Reset appearance", "settings.reset.appearanceHint": "Reset theme mode, accent colours and language", "settings.reset.all": "Reset all settings", "settings.reset.allHint": "Reset every option, including the source list", "settings.reset.appearanceTitle": "Reset appearance?", "settings.reset.appearanceBody": "Theme mode, accent colours and language return to defaults; the source list is untouched.", "settings.reset.allTitle": "Reset all settings?", "settings.reset.allBody": "Every option returns to defaults, the source list is reset to the six default sites and custom names are cleared. This cannot be undone.", "settings.reset.doneAppearance": "Appearance reset", "settings.reset.doneAll": "All settings reset", "settings.about.kicker": "About", "settings.about.title": "About OpenTabPilot", "settings.about.hint": "Version, project facts and licensing", "settings.about.aria": "Open the About OpenTabPilot page", "dialog.removeTitle": "Remove this source?", "dialog.removeBody": "After removal, links on “{domain}” will no longer be forced into a new tab.", "dialog.removeCurrentTitle": "Remove the current page?", "dialog.removeCurrentBody": "“{domain}” will no longer be controlled by OpenTabPilot.", "toast.saved": "Settings saved", "toast.saveFailed": "Could not save settings — check storage permission", "toast.added": "Added to the source list", "toast.removed": "Removed from the source list", "toast.duplicate": "This domain is already on the source list", "toast.invalid": "Enter a valid domain, e.g. example.com", "toast.enabled": "Link control enabled", "toast.disabled": "Link control paused", "toast.theme": "Theme updated", "toast.language": "Language updated", "toast.palette": "Accent colour updated", "toast.loadFailed": "Could not read settings — showing defaults", "toast.fetchFailed": "Could not fetch the site title, using the domain", "toast.syncOn": "Browser cloud sync turned on", "toast.syncOff": "Browser cloud sync turned off", "transfer.error.invalidJson": "The file is not valid JSON", "transfer.error.wrongFormat": "This is not an OpenTabPilot source-list export", "transfer.error.unsupportedVersion": "The file version is newer than this build can read", "transfer.error.noSources": "The file has no importable sources", "transfer.error.tooMany": "Too many sources (limit {count})", "transfer.error.readFailed": "Could not read the file, please try again", "menu.open": "Open settings panel", "menu.toggleEnabled": "Toggle enabled state", "menu.toggleGoogle": "Toggle Google search control", "menu.togglePaging": "Toggle Google pagination in new tab", "menu.addCurrent": "Add current site to the source list", "about.intro": "A cross-platform tab behaviour controller. The extension and the userscript share the same design language, brand assets, config schema and interception rules.", "about.project.title": "Project", "about.project.name": "Name", "about.project.author": "Author", "about.project.repo": "GitHub repository", "about.project.version": "Version", "about.project.platform": "Platform", "about.project.channel": "Channel", "about.project.build": "Build", "about.platform.browser": "Browser extension · Chromium MV3", "about.platform.userscript": "Userscript", "about.release.title": "Release", "about.release.date": "Released", "about.release.notes": "What changed", "about.release.highlights": "Highlights", "about.release.known": "Known issues", "about.license.title": "Copyright & license", "about.license.copyright": "Copyright", "about.license.name": "License", "about.license.deps": "Third-party dependencies", "about.license.none": "Not specified (pending)", "about.license.depsNone": "No third-party runtime dependencies", "about.licenseNote": "The repository has no LICENSE file yet, so the license is reported as pending rather than invented.", "about.openRepo": "Open GitHub repository"}, "ja": {"app.name": "OpenTabPilot", "app.tagline": "タブ動作コントローラー", "app.taglineAbout": "クロスプラットフォームのタブ動作コントローラー", "app.intro": "OpenTabPilot は、閲覧中のサイトがソースリストに入っているとき、リンクを新しい前面タブで開くよう強制します。Google 検索、X / Twitter、YouTube、Gemini には専用の調整があります。ブラウザ拡張機能とユーザースクリプトは、設定・ルール・見た目の設計を共有しています。", "app.openPanel": "OpenTabPilot の設定パネルを開く", "nav.back": "戻る", "nav.settings": "設定", "nav.about": "このアプリについて", "common.add": "追加", "common.remove": "削除", "common.rename": "名前を変更", "common.reset": "初期化", "common.cancel": "キャンセル", "common.confirm": "OK", "common.close": "閉じる", "common.none": "なし", "common.expand": "展開", "common.collapse": "折りたたむ", "status.on": "保護はオン", "status.off": "保護は一時停止中", "main.global.kicker": "全体コントロール", "main.global.on": "オン", "main.global.off": "オフ", "main.global.hintOn": "ソースリストのルールが有効です", "main.global.hintOff": "ソースリストのルールは停止中です", "main.global.switchAria": "OpenTabPilot を有効にする", "main.behavior.kicker": "スマートルール", "main.behavior.title": "サイト別の動作", "main.behavior.google.title": "Google 検索結果", "main.behavior.google.hint": "Google の検索結果ページとリダイレクトリンクだけに適用されます", "main.behavior.google.aria": "Google 検索結果の制御", "main.behavior.paging.title": "Google のページ送りを新しいタブで開く", "main.behavior.paging.hint": "オフのときは現在のタブのままページ送りします", "main.behavior.paging.aria": "Google のページ送りを新しいタブで開く", "main.sources.kicker": "カスタムルール", "main.sources.title": "ソースリスト", "main.sources.count": "{count} 件のサイト", "main.sources.hint": "このリストにあるサイトのリンクは、新しいタブで開くようになります。", "main.sources.empty": "ソースリストは空です。サイトを追加すると、そのサイトのリンクが対象になります。", "main.sources.currentLabel": "現在のページ", "main.sources.addCurrent": "現在のページを追加", "main.sources.removeCurrent": "現在のページを削除", "main.sources.alreadyListed": "リストに登録済み", "main.sources.notListed": "未登録", "main.sources.searchAria": "ソースリストを検索", "main.sources.searchPlaceholder": "名前・ドメイン・URL で検索", "main.sources.noMatch": "「{query}」に一致するソースはありません", "main.sources.expandAria": "ソースリストを展開", "main.sources.collapseAria": "ソースリストを折りたたむ", "main.sources.renameAria": "{domain} の名前を変更", "main.sources.removeAria": "{domain} をソースリストから削除", "main.sources.matchesSubdomains": "すべてのサブドメインにも一致", "main.sources.matchesWildcard": "このドメインとサブドメインに一致", "main.footer.about": "このアプリについて", "settings.title": "設定", "settings.appearance.kicker": "外観", "settings.appearance.title": "外観", "settings.theme.label": "テーマモード", "settings.theme.system": "システムに合わせる", "settings.theme.light": "ライト", "settings.theme.dark": "ダーク", "settings.palette.label": "テーマカラー", "settings.palette.appliedAria": "カラーパレットを使用：{name}", "settings.palette.default": "モーニングミスト", "settings.palette.ocean": "ディープオーシャン", "settings.palette.forest": "パインフォレスト", "settings.palette.amber": "アンバー", "settings.palette.rose": "ダスティローズ", "settings.palette.violet": "トワイライトバイオレット", "settings.palette.custom": "カスタム", "settings.custom.title": "カスタムカラー", "settings.custom.primary": "メインカラー", "settings.custom.secondary": "サブカラー", "settings.custom.tertiary": "第 3 カラー", "settings.custom.hexAria": "{label}の HEX 値", "settings.custom.pickerAria": "{label}を選択", "settings.custom.invalid": "有効な HEX カラーを入力してください（例：#526B83）", "settings.custom.reset": "このパレットの初期値に戻す", "settings.follow.title": "Chrome ブラウザの色に合わせる", "settings.follow.hint": "ブラウザの現在のテーマカラーをメインカラーに使います", "settings.follow.hintUnsupported": "このブラウザは拡張機能にテーマカラーを公開していないため、読み取れず利用できません", "settings.language.title": "言語", "settings.language.label": "表示言語", "settings.language.system": "システムに合わせる", "settings.language.zhCN": "简体中文", "settings.language.zhTW": "繁體中文", "settings.language.en": "English", "settings.language.ja": "日本語", "settings.data.kicker": "データと同期", "settings.data.title": "データと同期", "settings.sync.title": "ブラウザのクラウド同期", "settings.sync.hint": "ブラウザのアカウントでソースリストを端末間で同期します", "settings.sync.status.off": "オフ", "settings.sync.status.idle": "オン（同期待ち）", "settings.sync.status.ok": "ブラウザの同期ストレージに書き込みました", "settings.sync.status.error": "同期に失敗しました：{reason}", "settings.sync.note": "同期するのはソースリストだけで、保存先はブラウザ標準の同期ストレージです。端末間で反映されるには、ブラウザにログインして同期が有効になっている必要があります。", "settings.sync.aria": "ブラウザのクラウド同期を有効にする", "settings.import.title": "ソースリストをインポート", "settings.import.hint": "JSON ファイルから読み込み、マージまたは置き換えを選べます", "settings.import.button": "ファイルを選択", "settings.import.dialogTitle": "このリストをどう取り込みますか？", "settings.import.dialogBody": "ファイルには {total} 件のソースがあり、うち {duplicate} 件は現在のリストにあります。マージは現在のリストを残し、置き換えは現在のリストを破棄します。", "settings.import.merge": "マージしてインポート", "settings.import.replace": "置き換えてインポート", "settings.import.doneMerge": "マージしました：追加 {added} 件、更新 {updated} 件", "settings.import.doneReplace": "{count} 件のソースに置き換えました", "settings.export.title": "ソースリストをエクスポート", "settings.export.hint": "バックアップや別端末での読み込み用に、読みやすい JSON で書き出します", "settings.export.button": "JSON を書き出す", "settings.export.done": "{count} 件のソースを書き出しました", "settings.export.failed": "書き出しに失敗しました。もう一度お試しください", "settings.reset.kicker": "データの復元", "settings.reset.title": "初期化", "settings.reset.action": "初期化", "settings.reset.appearance": "外観を初期設定に戻す", "settings.reset.appearanceHint": "テーマモード、テーマカラー、言語を初期値に戻します", "settings.reset.all": "すべての設定を初期化", "settings.reset.allHint": "ソースリストを含むすべての項目を初期値に戻します", "settings.reset.appearanceTitle": "外観を初期設定に戻しますか？", "settings.reset.appearanceBody": "テーマモード、テーマカラー、言語が初期値に戻ります。ソースリストはそのままです。", "settings.reset.allTitle": "すべての設定を初期化しますか？", "settings.reset.allBody": "すべての項目が初期値に戻り、ソースリストは既定の 6 サイトに戻り、カスタム名も消去されます。この操作は取り消せません。", "settings.reset.doneAppearance": "外観を初期設定に戻しました", "settings.reset.doneAll": "すべての設定を初期化しました", "settings.about.kicker": "このアプリについて", "settings.about.title": "OpenTabPilot について", "settings.about.hint": "バージョン情報、プロジェクト情報、ライセンス", "settings.about.aria": "OpenTabPilot についてのページを開く", "dialog.removeTitle": "このソースを削除しますか？", "dialog.removeBody": "削除すると、「{domain}」のリンクは新しいタブで開かれなくなります。", "dialog.removeCurrentTitle": "現在のページを削除しますか？", "dialog.removeCurrentBody": "「{domain}」は OpenTabPilot の制御対象から外れます。", "toast.saved": "設定を保存しました", "toast.saveFailed": "保存できませんでした。ストレージの権限を確認してください", "toast.added": "ソースリストに追加しました", "toast.removed": "ソースリストから削除しました", "toast.duplicate": "このドメインはすでにソースリストにあります", "toast.invalid": "有効なドメインを入力してください（例：example.com）", "toast.enabled": "リンク制御を有効にしました", "toast.disabled": "リンク制御を一時停止しました", "toast.theme": "テーマを更新しました", "toast.language": "言語を更新しました", "toast.palette": "テーマカラーを更新しました", "toast.loadFailed": "設定を読み込めませんでした。既定値を表示しています", "toast.fetchFailed": "サイト名を取得できなかったため、ドメイン名を使用します", "toast.syncOn": "ブラウザのクラウド同期をオンにしました", "toast.syncOff": "ブラウザのクラウド同期をオフにしました", "transfer.error.invalidJson": "ファイルが有効な JSON ではありません", "transfer.error.wrongFormat": "OpenTabPilot が書き出したソースリストのファイルではありません", "transfer.error.unsupportedVersion": "ファイルのバージョンが新しすぎるため読み込めません", "transfer.error.noSources": "読み込めるソースがファイルにありません", "transfer.error.tooMany": "ソースが多すぎます（上限 {count} 件）", "transfer.error.readFailed": "ファイルを読み込めませんでした。もう一度お試しください", "menu.open": "設定パネルを開く", "menu.toggleEnabled": "有効状態を切り替える", "menu.toggleGoogle": "Google 検索結果の制御を切り替える", "menu.togglePaging": "Google のページ送りを新しいタブで開くかを切り替える", "menu.addCurrent": "現在のサイトをソースリストに追加", "about.intro": "クロスプラットフォームのタブ動作コントローラー。ブラウザ拡張機能とユーザースクリプトは、同じデザイン言語、ブランド資産、設定構造、ブロック判定ルールを共有しています。", "about.project.title": "プロジェクト情報", "about.project.name": "プロジェクト名", "about.project.author": "作者", "about.project.repo": "GitHub リポジトリ", "about.project.version": "現在のバージョン", "about.project.platform": "動作プラットフォーム", "about.project.channel": "リリースチャネル", "about.project.build": "ビルド識別子", "about.platform.browser": "ブラウザ拡張機能 · Chromium MV3", "about.platform.userscript": "ユーザースクリプト · Userscript", "about.release.title": "バージョン情報", "about.release.date": "更新日", "about.release.notes": "今回の変更", "about.release.highlights": "主な変更点", "about.release.known": "既知の問題", "about.license.title": "著作権とライセンス", "about.license.copyright": "著作権", "about.license.name": "ライセンス", "about.license.deps": "サードパーティ依存", "about.license.none": "未指定（後日記載）", "about.license.depsNone": "実行時のサードパーティ依存はありません", "about.licenseNote": "リポジトリにはまだ LICENSE ファイルがないため、ライセンスは推測せず「未指定」として表示しています。", "about.openRepo": "GitHub リポジトリを開く"}};
-  const OTP_META = {"name": "OpenTabPilot", "author": "BadFile", "repo": "https://github.com/BadFileSama/open-tabpilot", "license": null, "copyright": "© BadFile", "copyrightYear": null, "buildDate": "2026-12-19", "dependencies": [], "platforms": {"browser": {"version": "1.1.0", "build": "1.1.0-20261219", "channel": "stable"}, "userscript": {"version": "1.1.0", "build": "1.1.0-20261219", "channel": "stable"}}, "release": {"date": "2026-12-19", "notes": {"zh-CN": ["主界面重构：全局控制卡片成为唯一视觉主体，大尺寸开关配明确的开启/关闭状态。", "新增独立设置页（左上角齿轮进入）：外观、语言、数据与同步、恢复默认、关于。", "新增三色主体配色：6 套预设三色 + 自定义三色（实时预览、HEX 校验、恢复默认值）。", "新增「跟随 Chrome 浏览器颜色」选项；浏览器未提供主题颜色接口时明确禁用并说明原因。", "来源名单支持折叠/展开、搜索（名称/域名/网址）、内层独立滚动，数量徽标居中显示。", "「添加当前网页 / 移除当前网页」移至来源名单顶部；界面名称统一为「来源名单」。", "浏览器扩展版新增基于 chrome.storage.sync 的云同步（分块存储、合并策略、失败不清空本地）；油猴版不提供也不伪造。", "新增来源名单 JSON 导入/导出，支持合并或替换，兼容旧的纯数组格式。", "恢复默认拆分为「外观」与「全部设置」，均需二次确认。", "新增繁体中文与日本語，共支持四种语言。"], "en-US": ["Main view rebuilt: the global control card is now the single visual focus, with a large switch and explicit on/off states.", "Added a dedicated settings page (gear icon, top-left): appearance, language, data & sync, reset, about.", "Added three-colour accent palettes: six presets plus custom three-colour editing with live preview, HEX validation and reset.", "Added a \"Follow Chrome browser colours\" option; it is disabled with an explanation when the browser exposes no theme-colour API.", "The source list collapses/expands, has live search (name, domain, URL) and its own bounded inner scroll; the count badge is centred.", "Add/remove current page moved to the top of the source list area; UI wording unified as \"Source list\".", "Browser edition adds chrome.storage.sync cloud sync (chunked storage, merge rules, failures never clear local data); the userscript does not fake it.", "Added JSON import/export for the source list with merge or replace, compatible with the old plain-array format.", "Reset is split into appearance and all settings, both behind a confirmation dialog.", "Added Traditional Chinese and Japanese — four languages in total."]}, "highlights": {"zh-CN": ["新增共享 UI 应用层 src/ui/app.js：扩展与油猴渲染同一套主界面、设置页与关于页。", "新增 src/core/theme.js：由一组三色生成完整的 MD3 浅色/深色调色 Token。", "新增 src/core/transfer.js（导入导出与合并规则）与 src/core/sync.js（浏览器同步分块读写）。", "配置结构升级为 configVersion 2，旧配置自动迁移，旧字段与 fnt_* 键继续兼容。"], "en-US": ["New shared UI layer src/ui/app.js renders the same main view, settings page and about page on both platforms.", "New src/core/theme.js derives the full MD3 light/dark token set from a three-colour palette.", "New src/core/transfer.js (import/export and merge rules) and src/core/sync.js (chunked browser sync).", "Config schema is now configVersion 2 with automatic migration; legacy fields and fnt_* keys keep working."]}, "known": {"zh-CN": ["「跟随 Chrome 浏览器颜色」在 Chrome 不可用：Chrome 未向扩展开放主题颜色接口（仅 Firefox 系提供 browser.theme.getCurrent），该开关在 Chrome 内禁用并显示说明。", "本轮未执行真实浏览器 / 油猴环境的人工回归，验证范围为静态检查、单元测试与无头 Chromium 渲染。", "仓库尚未声明 LICENSE，信息页如实显示为「待补充」。"], "en-US": ["\"Follow Chrome browser colours\" is unavailable in Chrome: Chrome exposes no theme-colour API to extensions (only Firefox-family browsers provide browser.theme.getCurrent), so the switch stays disabled there with a note.", "No manual regression run in a real browser or userscript manager was performed this round; verification is limited to static checks, unit tests and headless Chromium rendering.", "The repository declares no LICENSE yet; the About page states this honestly."]}}};
+  const OTP_I18N = {"zh-CN": {"app.name": "OpenTabPilot", "app.tagline": "标签页行为控制器", "app.taglineAbout": "跨平台标签页行为控制器", "app.intro": "OpenTabPilot 在来源名单生效时，把链接强制在新的前台标签页打开，并针对 Google 搜索、X / Twitter、YouTube 与 Gemini 提供专门适配。浏览器扩展与油猴脚本共享同一套配置、规则与视觉语言。", "app.openPanel": "打开 OpenTabPilot 设置面板", "nav.back": "返回", "nav.settings": "设置", "nav.about": "关于", "common.add": "添加", "common.remove": "移除", "common.rename": "重命名", "common.reset": "恢复默认", "common.cancel": "取消", "common.confirm": "确定", "common.close": "关闭", "common.none": "暂无", "common.expand": "展开", "common.collapse": "收起", "status.on": "保护已开启", "status.off": "保护已暂停", "main.global.kicker": "全局控制", "main.global.on": "已开启", "main.global.off": "已关闭", "main.global.hintOn": "来源名单规则正在生效", "main.global.hintOff": "来源名单规则已暂停", "main.global.switchAria": "启用 OpenTabPilot", "main.behavior.kicker": "智能规则", "main.behavior.title": "网站行为", "main.behavior.google.title": "Google 搜索结果", "main.behavior.google.hint": "仅作用于 google 搜索结果页与重定向链接", "main.behavior.google.aria": "控制 Google 搜索结果", "main.behavior.paging.title": "Google 翻页新标签", "main.behavior.paging.hint": "关闭时在当前标签页翻页", "main.behavior.paging.aria": "Google 翻页在新标签页打开", "main.sources.kicker": "自定义规则", "main.sources.title": "来源名单", "main.sources.count": "{count} 个网站", "main.sources.hint": "名单内来源网站的链接会被强制在新标签页打开。", "main.sources.empty": "来源名单还是空的。添加来源网站后，该站点的链接才会被接管。", "main.sources.currentLabel": "当前网页", "main.sources.addCurrent": "添加当前网页", "main.sources.removeCurrent": "移除当前网页", "main.sources.alreadyListed": "已在名单中", "main.sources.notListed": "未加入名单", "main.sources.searchAria": "搜索来源名单", "main.sources.searchPlaceholder": "搜索名称、域名或网址", "main.sources.noMatch": "没有匹配「{query}」的来源", "main.sources.expandAria": "展开来源名单", "main.sources.collapseAria": "收起来源名单", "main.sources.renameAria": "重命名 {domain}", "main.sources.removeAria": "从来源名单移除 {domain}", "main.sources.matchesSubdomains": "同时匹配所有子域名", "main.sources.matchesWildcard": "匹配该域名及其子域名", "main.footer.about": "关于", "settings.title": "设置", "settings.appearance.kicker": "外观", "settings.appearance.title": "外观", "settings.theme.label": "主题模式", "settings.theme.system": "跟随系统", "settings.theme.light": "浅色", "settings.theme.dark": "深色", "settings.palette.label": "主体颜色", "settings.palette.appliedAria": "使用配色：{name}", "settings.palette.default": "晨雾蓝", "settings.palette.ocean": "深海靛", "settings.palette.forest": "松林绿", "settings.palette.amber": "琥珀棕", "settings.palette.rose": "干枯玫瑰", "settings.palette.violet": "暮光紫", "settings.palette.custom": "自定义", "settings.custom.title": "自定义颜色", "settings.custom.primary": "主色", "settings.custom.secondary": "辅助色", "settings.custom.tertiary": "第三色", "settings.custom.quaternary": "强调色", "settings.custom.hexAria": "{label}的 HEX 颜色值", "settings.custom.pickerAria": "选择{label}", "settings.custom.invalid": "请输入有效的 HEX 颜色，例如 #526B83", "settings.custom.reset": "恢复此配色的默认值", "settings.language.title": "语言", "settings.language.label": "显示语言", "settings.language.system": "跟随系统", "settings.language.zhCN": "简体中文", "settings.language.zhTW": "繁體中文", "settings.language.en": "English", "settings.language.ja": "日本語", "settings.data.kicker": "数据与同步", "settings.data.title": "数据与同步", "settings.sync.title": "浏览器云同步", "settings.sync.hint": "通过浏览器账号在设备间同步来源名单", "settings.sync.status.off": "未开启", "settings.sync.status.idle": "已开启，等待同步", "settings.sync.status.ok": "已写入浏览器同步存储", "settings.sync.status.error": "同步失败：{reason}", "settings.sync.note": "只同步来源名单，数据写入浏览器自带的同步存储；需要浏览器已登录账号并开启同步才会跨设备生效。", "settings.sync.aria": "启用浏览器云同步", "settings.import.title": "导入来源名单", "settings.import.hint": "从 JSON 文件导入，可选择合并或替换", "settings.import.button": "选择文件", "settings.import.dialogTitle": "如何导入这份名单？", "settings.import.dialogBody": "文件包含 {total} 个来源，其中 {duplicate} 个已在当前名单中。合并会保留现有名单，替换会丢弃当前名单。", "settings.import.merge": "合并导入", "settings.import.replace": "替换导入", "settings.import.doneMerge": "已合并：新增 {added} 个，更新 {updated} 个", "settings.import.doneReplace": "已替换为 {count} 个来源", "settings.export.title": "导出来源名单", "settings.export.hint": "导出为可读 JSON，可用于备份或在其他设备导入", "settings.export.button": "导出 JSON", "settings.export.done": "已导出 {count} 个来源", "settings.export.failed": "导出失败，请重试", "settings.reset.kicker": "数据恢复", "settings.reset.title": "恢复默认", "settings.reset.action": "重置", "settings.reset.appearance": "恢复默认外观", "settings.reset.appearanceHint": "重置主题模式、主体颜色和语言", "settings.reset.all": "恢复全部设置", "settings.reset.allHint": "重置所有选项，包括来源名单", "settings.reset.appearanceTitle": "恢复默认外观？", "settings.reset.appearanceBody": "主题模式、主体颜色和语言将恢复默认；来源名单不受影响。", "settings.reset.allTitle": "恢复全部设置？", "settings.reset.allBody": "所有选项将恢复默认，来源名单会重置为 6 个默认网站，自定义名称一并清除。此操作无法撤销。", "settings.reset.doneAppearance": "已恢复默认外观", "settings.reset.doneAll": "已恢复全部设置", "settings.about.kicker": "关于", "settings.about.title": "关于 OpenTabPilot", "settings.about.hint": "版本信息、项目资料与许可", "settings.about.aria": "打开关于 OpenTabPilot 页面", "dialog.removeTitle": "移除这个来源？", "dialog.removeBody": "移除后，「{domain}」的链接将不再被强制在新标签页打开。", "dialog.removeCurrentTitle": "移除当前网页？", "dialog.removeCurrentBody": "「{domain}」将不再受 OpenTabPilot 控制。", "toast.saved": "设置已保存", "toast.saveFailed": "保存失败，请检查存储权限", "toast.added": "已添加到来源名单", "toast.removed": "已从来源名单移除", "toast.duplicate": "这个域名已经在来源名单中", "toast.invalid": "请输入有效域名，例如 example.com", "toast.enabled": "已启用链接控制", "toast.disabled": "已暂停链接控制", "toast.theme": "主题已更新", "toast.language": "语言已更新", "toast.palette": "主体颜色已更新", "toast.loadFailed": "读取设置失败，当前显示默认配置", "toast.fetchFailed": "未能自动获取站点名称，已使用域名", "toast.syncOn": "浏览器云同步已开启", "toast.syncOff": "浏览器云同步已关闭", "transfer.error.invalidJson": "文件不是有效的 JSON", "transfer.error.wrongFormat": "这不是 OpenTabPilot 导出的来源名单文件", "transfer.error.unsupportedVersion": "文件版本过新，当前版本无法读取", "transfer.error.noSources": "文件里没有可导入的来源", "transfer.error.tooMany": "来源数量超过上限（最多 {count} 条）", "transfer.error.readFailed": "读取文件失败，请重试", "menu.open": "打开设置面板", "menu.toggleEnabled": "切换启用状态", "menu.toggleGoogle": "切换 Google 搜索结果控制", "menu.togglePaging": "切换 Google 翻页新标签", "menu.addCurrent": "把当前站点加入来源名单", "about.intro": "跨平台的标签页行为控制器。浏览器扩展与油猴脚本使用同一套设计语言、品牌资产、配置结构与拦截规则。", "about.project.title": "项目信息", "about.project.name": "项目名称", "about.project.author": "作者", "about.project.repo": "GitHub 仓库", "about.project.version": "当前版本", "about.project.platform": "运行平台", "about.project.channel": "发行渠道", "about.project.build": "构建标识", "about.platform.browser": "浏览器扩展 · Chromium MV3", "about.platform.userscript": "油猴脚本 · Userscript", "about.release.title": "版本信息", "about.release.date": "更新日期", "about.release.notes": "本版更新", "about.release.highlights": "重要功能变更", "about.release.known": "已知问题", "about.license.title": "版权与许可", "about.license.copyright": "版权", "about.license.name": "许可证", "about.license.deps": "第三方依赖", "about.license.none": "未指定（待补充）", "about.license.depsNone": "无第三方运行时依赖", "about.licenseNote": "仓库尚未添加 LICENSE 文件，因此许可证状态如实标注为待补充。", "about.openRepo": "打开 GitHub 仓库", "settings.logs.title": "运行日志", "settings.logs.hint": "导出最近的操作与诊断记录，便于排查问题", "settings.logs.button": "导出日志", "settings.logs.done": "已导出 {count} 条日志", "settings.logs.failed": "日志导出失败"}, "zh-TW": {"app.name": "OpenTabPilot", "app.tagline": "分頁行為控制器", "app.taglineAbout": "跨平台分頁行為控制器", "app.intro": "OpenTabPilot 在來源名單生效時，把連結強制在新的前景分頁開啟，並針對 Google 搜尋、X / Twitter、YouTube 與 Gemini 提供專門調整。瀏覽器擴充功能與油猴腳本共用同一套設定、規則與視覺語彙。", "app.openPanel": "開啟 OpenTabPilot 設定面板", "nav.back": "返回", "nav.settings": "設定", "nav.about": "關於", "common.add": "新增", "common.remove": "移除", "common.rename": "重新命名", "common.reset": "重設", "common.cancel": "取消", "common.confirm": "確定", "common.close": "關閉", "common.none": "無", "common.expand": "展開", "common.collapse": "收合", "status.on": "保護已開啟", "status.off": "保護已暫停", "main.global.kicker": "全域控制", "main.global.on": "已開啟", "main.global.off": "已關閉", "main.global.hintOn": "來源名單規則正在生效", "main.global.hintOff": "來源名單規則已暫停", "main.global.switchAria": "啟用 OpenTabPilot", "main.behavior.kicker": "智慧規則", "main.behavior.title": "網站行為", "main.behavior.google.title": "Google 搜尋結果", "main.behavior.google.hint": "僅作用於 google 搜尋結果頁與重新導向連結", "main.behavior.google.aria": "控制 Google 搜尋結果", "main.behavior.paging.title": "Google 翻頁開新分頁", "main.behavior.paging.hint": "關閉時在目前分頁翻頁", "main.behavior.paging.aria": "Google 翻頁在新分頁開啟", "main.sources.kicker": "自訂規則", "main.sources.title": "來源名單", "main.sources.count": "{count} 個網站", "main.sources.hint": "名單內來源網站的連結會被強制在新分頁開啟。", "main.sources.empty": "來源名單還是空的。新增來源網站後，該網站的連結才會被接手。", "main.sources.currentLabel": "目前網頁", "main.sources.addCurrent": "新增目前網頁", "main.sources.removeCurrent": "移除目前網頁", "main.sources.alreadyListed": "已在名單中", "main.sources.notListed": "未加入名單", "main.sources.searchAria": "搜尋來源名單", "main.sources.searchPlaceholder": "搜尋名稱、網域或網址", "main.sources.noMatch": "找不到符合「{query}」的來源", "main.sources.expandAria": "展開來源名單", "main.sources.collapseAria": "收合來源名單", "main.sources.renameAria": "重新命名 {domain}", "main.sources.removeAria": "從來源名單移除 {domain}", "main.sources.matchesSubdomains": "同時比對所有子網域", "main.sources.matchesWildcard": "比對該網域及其子網域", "main.footer.about": "關於", "settings.title": "設定", "settings.appearance.kicker": "外觀", "settings.appearance.title": "外觀", "settings.theme.label": "主題模式", "settings.theme.system": "跟隨系統", "settings.theme.light": "淺色", "settings.theme.dark": "深色", "settings.palette.label": "主題色", "settings.palette.appliedAria": "使用配色：{name}", "settings.palette.default": "晨霧藍", "settings.palette.ocean": "深海靛", "settings.palette.forest": "松林綠", "settings.palette.amber": "琥珀棕", "settings.palette.rose": "乾燥玫瑰", "settings.palette.violet": "暮光紫", "settings.palette.custom": "自訂", "settings.custom.title": "自訂顏色", "settings.custom.primary": "主色", "settings.custom.secondary": "輔助色", "settings.custom.tertiary": "第三色", "settings.custom.quaternary": "強調色", "settings.custom.hexAria": "{label}的 HEX 顏色值", "settings.custom.pickerAria": "選擇{label}", "settings.custom.invalid": "請輸入有效的 HEX 顏色，例如 #526B83", "settings.custom.reset": "還原此配色的預設值", "settings.language.title": "語言", "settings.language.label": "顯示語言", "settings.language.system": "跟隨系統", "settings.language.zhCN": "简体中文", "settings.language.zhTW": "繁體中文", "settings.language.en": "English", "settings.language.ja": "日本語", "settings.data.kicker": "資料與同步", "settings.data.title": "資料與同步", "settings.sync.title": "瀏覽器雲端同步", "settings.sync.hint": "透過瀏覽器帳號在裝置間同步來源名單", "settings.sync.status.off": "未開啟", "settings.sync.status.idle": "已開啟，等待同步", "settings.sync.status.ok": "已寫入瀏覽器同步儲存空間", "settings.sync.status.error": "同步失敗：{reason}", "settings.sync.note": "只同步來源名單，資料寫入瀏覽器內建的同步儲存空間；需要瀏覽器已登入帳號並開啟同步才會跨裝置生效。", "settings.sync.aria": "啟用瀏覽器雲端同步", "settings.import.title": "匯入來源名單", "settings.import.hint": "從 JSON 檔案匯入，可選擇合併或取代", "settings.import.button": "選擇檔案", "settings.import.dialogTitle": "要如何匯入這份名單？", "settings.import.dialogBody": "檔案包含 {total} 個來源，其中 {duplicate} 個已在目前名單中。合併會保留現有名單，取代會捨棄目前名單。", "settings.import.merge": "合併匯入", "settings.import.replace": "取代匯入", "settings.import.doneMerge": "已合併：新增 {added} 個，更新 {updated} 個", "settings.import.doneReplace": "已取代為 {count} 個來源", "settings.export.title": "匯出來源名單", "settings.export.hint": "匯出為可讀 JSON，可用於備份或在其他裝置匯入", "settings.export.button": "匯出 JSON", "settings.export.done": "已匯出 {count} 個來源", "settings.export.failed": "匯出失敗，請重試", "settings.reset.kicker": "資料還原", "settings.reset.title": "重設", "settings.reset.action": "重設", "settings.reset.appearance": "還原預設外觀", "settings.reset.appearanceHint": "重設主題模式、主題色和語言", "settings.reset.all": "還原所有設定", "settings.reset.allHint": "重設所有選項，包括來源名單", "settings.reset.appearanceTitle": "還原預設外觀？", "settings.reset.appearanceBody": "主題模式、主題色和語言將還原為預設；來源名單不受影響。", "settings.reset.allTitle": "還原所有設定？", "settings.reset.allBody": "所有選項將還原為預設，來源名單會重設為 6 個預設網站，自訂名稱一併清除。此操作無法復原。", "settings.reset.doneAppearance": "已還原預設外觀", "settings.reset.doneAll": "已還原所有設定", "settings.about.kicker": "關於", "settings.about.title": "關於 OpenTabPilot", "settings.about.hint": "版本資訊、專案資料與授權", "settings.about.aria": "開啟關於 OpenTabPilot 頁面", "dialog.removeTitle": "移除這個來源？", "dialog.removeBody": "移除後，「{domain}」的連結將不再被強制在新分頁開啟。", "dialog.removeCurrentTitle": "移除目前網頁？", "dialog.removeCurrentBody": "「{domain}」將不再受 OpenTabPilot 控制。", "toast.saved": "設定已儲存", "toast.saveFailed": "儲存失敗，請檢查儲存空間權限", "toast.added": "已新增至來源名單", "toast.removed": "已從來源名單移除", "toast.duplicate": "這個網域已經在來源名單中", "toast.invalid": "請輸入有效網域，例如 example.com", "toast.enabled": "已啟用連結控制", "toast.disabled": "已暫停連結控制", "toast.theme": "主題已更新", "toast.language": "語言已更新", "toast.palette": "主題色已更新", "toast.loadFailed": "讀取設定失敗，目前顯示預設設定", "toast.fetchFailed": "無法自動取得網站名稱，已使用網域", "toast.syncOn": "瀏覽器雲端同步已開啟", "toast.syncOff": "瀏覽器雲端同步已關閉", "transfer.error.invalidJson": "檔案不是有效的 JSON", "transfer.error.wrongFormat": "這不是 OpenTabPilot 匯出的來源名單檔案", "transfer.error.unsupportedVersion": "檔案版本過新，目前版本無法讀取", "transfer.error.noSources": "檔案裡沒有可匯入的來源", "transfer.error.tooMany": "來源數量超過上限（最多 {count} 筆）", "transfer.error.readFailed": "讀取檔案失敗，請重試", "menu.open": "開啟設定面板", "menu.toggleEnabled": "切換啟用狀態", "menu.toggleGoogle": "切換 Google 搜尋結果控制", "menu.togglePaging": "切換 Google 翻頁開新分頁", "menu.addCurrent": "把目前網站加入來源名單", "about.intro": "跨平台的分頁行為控制器。瀏覽器擴充功能與油猴腳本使用同一套設計語言、品牌資產、設定結構與攔截規則。", "about.project.title": "專案資訊", "about.project.name": "專案名稱", "about.project.author": "作者", "about.project.repo": "GitHub 儲存庫", "about.project.version": "目前版本", "about.project.platform": "執行平台", "about.project.channel": "發行管道", "about.project.build": "建置識別", "about.platform.browser": "瀏覽器擴充功能 · Chromium MV3", "about.platform.userscript": "油猴腳本 · Userscript", "about.release.title": "版本資訊", "about.release.date": "更新日期", "about.release.notes": "本版更新", "about.release.highlights": "重要功能變更", "about.release.known": "已知問題", "about.license.title": "版權與授權", "about.license.copyright": "版權", "about.license.name": "授權條款", "about.license.deps": "第三方相依元件", "about.license.none": "未指定（待補充）", "about.license.depsNone": "無第三方執行期相依", "about.licenseNote": "儲存庫尚未加入 LICENSE 檔案，因此授權狀態如實標示為待補充。", "about.openRepo": "開啟 GitHub 儲存庫", "settings.logs.title": "執行日誌", "settings.logs.hint": "匯出最近的操作與診斷記錄，便於排查問題", "settings.logs.button": "匯出日誌", "settings.logs.done": "已匯出 {count} 筆日誌", "settings.logs.failed": "日誌匯出失敗"}, "en-US": {"app.name": "OpenTabPilot", "app.tagline": "Tab behaviour controller", "app.taglineAbout": "Cross-platform tab behaviour controller", "app.intro": "OpenTabPilot forces links into a new foreground tab whenever the source site is on your source list, with dedicated handling for Google Search, X / Twitter, YouTube and Gemini. The extension and the userscript share one config, one rule engine and one visual language.", "app.openPanel": "Open OpenTabPilot settings", "nav.back": "Back", "nav.settings": "Settings", "nav.about": "About", "common.add": "Add", "common.remove": "Remove", "common.rename": "Rename", "common.reset": "Reset", "common.cancel": "Cancel", "common.confirm": "Confirm", "common.close": "Close", "common.none": "None", "common.expand": "Expand", "common.collapse": "Collapse", "status.on": "Protection on", "status.off": "Protection paused", "main.global.kicker": "Global control", "main.global.on": "On", "main.global.off": "Off", "main.global.hintOn": "Source list rules are active", "main.global.hintOff": "Source list rules are paused", "main.global.switchAria": "Enable OpenTabPilot", "main.behavior.kicker": "Smart rules", "main.behavior.title": "Site behaviour", "main.behavior.google.title": "Google search results", "main.behavior.google.hint": "Only affects Google result pages and redirect links", "main.behavior.google.aria": "Control Google search results", "main.behavior.paging.title": "Google pagination in new tab", "main.behavior.paging.hint": "When off, pagination stays in this tab", "main.behavior.paging.aria": "Open Google pagination in a new tab", "main.sources.kicker": "Custom rules", "main.sources.title": "Source list", "main.sources.count": "{count} sites", "main.sources.hint": "Links on sites in this list are forced into a new tab.", "main.sources.empty": "The source list is empty. Add a source site and its links will be handled.", "main.sources.currentLabel": "Current page", "main.sources.addCurrent": "Add current page", "main.sources.removeCurrent": "Remove current page", "main.sources.alreadyListed": "Already listed", "main.sources.notListed": "Not listed", "main.sources.searchAria": "Search the source list", "main.sources.searchPlaceholder": "Search name, domain or URL", "main.sources.noMatch": "No source matches “{query}”", "main.sources.expandAria": "Expand the source list", "main.sources.collapseAria": "Collapse the source list", "main.sources.renameAria": "Rename {domain}", "main.sources.removeAria": "Remove {domain} from the source list", "main.sources.matchesSubdomains": "Also matches all subdomains", "main.sources.matchesWildcard": "Matches this domain and its subdomains", "main.footer.about": "About", "settings.title": "Settings", "settings.appearance.kicker": "Appearance", "settings.appearance.title": "Appearance", "settings.theme.label": "Theme mode", "settings.theme.system": "Follow system", "settings.theme.light": "Light", "settings.theme.dark": "Dark", "settings.palette.label": "Accent colour", "settings.palette.appliedAria": "Use palette: {name}", "settings.palette.default": "Morning Mist", "settings.palette.ocean": "Deep Ocean", "settings.palette.forest": "Pine Forest", "settings.palette.amber": "Amber", "settings.palette.rose": "Dusty Rose", "settings.palette.violet": "Twilight Violet", "settings.palette.custom": "Custom", "settings.custom.title": "Custom colours", "settings.custom.primary": "Primary", "settings.custom.secondary": "Secondary", "settings.custom.tertiary": "Tertiary", "settings.custom.quaternary": "Accent", "settings.custom.hexAria": "HEX value for {label}", "settings.custom.pickerAria": "Pick {label}", "settings.custom.invalid": "Enter a valid HEX colour, e.g. #526B83", "settings.custom.reset": "Restore this palette’s defaults", "settings.language.title": "Language", "settings.language.label": "Display language", "settings.language.system": "Follow system", "settings.language.zhCN": "简体中文", "settings.language.zhTW": "繁體中文", "settings.language.en": "English", "settings.language.ja": "日本語", "settings.data.kicker": "Data & sync", "settings.data.title": "Data & sync", "settings.sync.title": "Browser cloud sync", "settings.sync.hint": "Sync the source list across devices through your browser account", "settings.sync.status.off": "Off", "settings.sync.status.idle": "On, waiting to sync", "settings.sync.status.ok": "Written to browser sync storage", "settings.sync.status.error": "Sync failed: {reason}", "settings.sync.note": "Only the source list is synced, into the browser’s own sync storage. It reaches other devices when the browser is signed in with sync enabled.", "settings.sync.aria": "Enable browser cloud sync", "settings.import.title": "Import source list", "settings.import.hint": "Import from a JSON file, merging or replacing", "settings.import.button": "Choose file", "settings.import.dialogTitle": "How should this list be imported?", "settings.import.dialogBody": "The file has {total} sources, {duplicate} of which are already in your list. Merge keeps your current list; replace discards it.", "settings.import.merge": "Merge", "settings.import.replace": "Replace", "settings.import.doneMerge": "Merged: {added} added, {updated} updated", "settings.import.doneReplace": "Replaced with {count} sources", "settings.export.title": "Export source list", "settings.export.hint": "Export readable JSON for backup or import on another device", "settings.export.button": "Export JSON", "settings.export.done": "Exported {count} sources", "settings.export.failed": "Export failed, please try again", "settings.reset.kicker": "Recovery", "settings.reset.title": "Reset", "settings.reset.action": "Reset", "settings.reset.appearance": "Reset appearance", "settings.reset.appearanceHint": "Reset theme mode, accent colours and language", "settings.reset.all": "Reset all settings", "settings.reset.allHint": "Reset every option, including the source list", "settings.reset.appearanceTitle": "Reset appearance?", "settings.reset.appearanceBody": "Theme mode, accent colours and language return to defaults; the source list is untouched.", "settings.reset.allTitle": "Reset all settings?", "settings.reset.allBody": "Every option returns to defaults, the source list is reset to the six default sites and custom names are cleared. This cannot be undone.", "settings.reset.doneAppearance": "Appearance reset", "settings.reset.doneAll": "All settings reset", "settings.about.kicker": "About", "settings.about.title": "About OpenTabPilot", "settings.about.hint": "Version, project facts and licensing", "settings.about.aria": "Open the About OpenTabPilot page", "dialog.removeTitle": "Remove this source?", "dialog.removeBody": "After removal, links on “{domain}” will no longer be forced into a new tab.", "dialog.removeCurrentTitle": "Remove the current page?", "dialog.removeCurrentBody": "“{domain}” will no longer be controlled by OpenTabPilot.", "toast.saved": "Settings saved", "toast.saveFailed": "Could not save settings — check storage permission", "toast.added": "Added to the source list", "toast.removed": "Removed from the source list", "toast.duplicate": "This domain is already on the source list", "toast.invalid": "Enter a valid domain, e.g. example.com", "toast.enabled": "Link control enabled", "toast.disabled": "Link control paused", "toast.theme": "Theme updated", "toast.language": "Language updated", "toast.palette": "Accent colour updated", "toast.loadFailed": "Could not read settings — showing defaults", "toast.fetchFailed": "Could not fetch the site title, using the domain", "toast.syncOn": "Browser cloud sync turned on", "toast.syncOff": "Browser cloud sync turned off", "transfer.error.invalidJson": "The file is not valid JSON", "transfer.error.wrongFormat": "This is not an OpenTabPilot source-list export", "transfer.error.unsupportedVersion": "The file version is newer than this build can read", "transfer.error.noSources": "The file has no importable sources", "transfer.error.tooMany": "Too many sources (limit {count})", "transfer.error.readFailed": "Could not read the file, please try again", "menu.open": "Open settings panel", "menu.toggleEnabled": "Toggle enabled state", "menu.toggleGoogle": "Toggle Google search control", "menu.togglePaging": "Toggle Google pagination in new tab", "menu.addCurrent": "Add current site to the source list", "about.intro": "A cross-platform tab behaviour controller. The extension and the userscript share the same design language, brand assets, config schema and interception rules.", "about.project.title": "Project", "about.project.name": "Name", "about.project.author": "Author", "about.project.repo": "GitHub repository", "about.project.version": "Version", "about.project.platform": "Platform", "about.project.channel": "Channel", "about.project.build": "Build", "about.platform.browser": "Browser extension · Chromium MV3", "about.platform.userscript": "Userscript", "about.release.title": "Release", "about.release.date": "Released", "about.release.notes": "What changed", "about.release.highlights": "Highlights", "about.release.known": "Known issues", "about.license.title": "Copyright & license", "about.license.copyright": "Copyright", "about.license.name": "License", "about.license.deps": "Third-party dependencies", "about.license.none": "Not specified (pending)", "about.license.depsNone": "No third-party runtime dependencies", "about.licenseNote": "The repository has no LICENSE file yet, so the license is reported as pending rather than invented.", "about.openRepo": "Open GitHub repository", "settings.logs.title": "Activity log", "settings.logs.hint": "Export recent actions and diagnostics for troubleshooting", "settings.logs.button": "Export log", "settings.logs.done": "Exported {count} log entries", "settings.logs.failed": "Log export failed"}, "ja": {"app.name": "OpenTabPilot", "app.tagline": "タブ動作コントローラー", "app.taglineAbout": "クロスプラットフォームのタブ動作コントローラー", "app.intro": "OpenTabPilot は、閲覧中のサイトがソースリストに入っているとき、リンクを新しい前面タブで開くよう強制します。Google 検索、X / Twitter、YouTube、Gemini には専用の調整があります。ブラウザ拡張機能とユーザースクリプトは、設定・ルール・見た目の設計を共有しています。", "app.openPanel": "OpenTabPilot の設定パネルを開く", "nav.back": "戻る", "nav.settings": "設定", "nav.about": "このアプリについて", "common.add": "追加", "common.remove": "削除", "common.rename": "名前を変更", "common.reset": "初期化", "common.cancel": "キャンセル", "common.confirm": "OK", "common.close": "閉じる", "common.none": "なし", "common.expand": "展開", "common.collapse": "折りたたむ", "status.on": "保護はオン", "status.off": "保護は一時停止中", "main.global.kicker": "全体コントロール", "main.global.on": "オン", "main.global.off": "オフ", "main.global.hintOn": "ソースリストのルールが有効です", "main.global.hintOff": "ソースリストのルールは停止中です", "main.global.switchAria": "OpenTabPilot を有効にする", "main.behavior.kicker": "スマートルール", "main.behavior.title": "サイト別の動作", "main.behavior.google.title": "Google 検索結果", "main.behavior.google.hint": "Google の検索結果ページとリダイレクトリンクだけに適用されます", "main.behavior.google.aria": "Google 検索結果の制御", "main.behavior.paging.title": "Google のページ送りを新しいタブで開く", "main.behavior.paging.hint": "オフのときは現在のタブのままページ送りします", "main.behavior.paging.aria": "Google のページ送りを新しいタブで開く", "main.sources.kicker": "カスタムルール", "main.sources.title": "ソースリスト", "main.sources.count": "{count} 件のサイト", "main.sources.hint": "このリストにあるサイトのリンクは、新しいタブで開くようになります。", "main.sources.empty": "ソースリストは空です。サイトを追加すると、そのサイトのリンクが対象になります。", "main.sources.currentLabel": "現在のページ", "main.sources.addCurrent": "現在のページを追加", "main.sources.removeCurrent": "現在のページを削除", "main.sources.alreadyListed": "リストに登録済み", "main.sources.notListed": "未登録", "main.sources.searchAria": "ソースリストを検索", "main.sources.searchPlaceholder": "名前・ドメイン・URL で検索", "main.sources.noMatch": "「{query}」に一致するソースはありません", "main.sources.expandAria": "ソースリストを展開", "main.sources.collapseAria": "ソースリストを折りたたむ", "main.sources.renameAria": "{domain} の名前を変更", "main.sources.removeAria": "{domain} をソースリストから削除", "main.sources.matchesSubdomains": "すべてのサブドメインにも一致", "main.sources.matchesWildcard": "このドメインとサブドメインに一致", "main.footer.about": "このアプリについて", "settings.title": "設定", "settings.appearance.kicker": "外観", "settings.appearance.title": "外観", "settings.theme.label": "テーマモード", "settings.theme.system": "システムに合わせる", "settings.theme.light": "ライト", "settings.theme.dark": "ダーク", "settings.palette.label": "テーマカラー", "settings.palette.appliedAria": "カラーパレットを使用：{name}", "settings.palette.default": "モーニングミスト", "settings.palette.ocean": "ディープオーシャン", "settings.palette.forest": "パインフォレスト", "settings.palette.amber": "アンバー", "settings.palette.rose": "ダスティローズ", "settings.palette.violet": "トワイライトバイオレット", "settings.palette.custom": "カスタム", "settings.custom.title": "カスタムカラー", "settings.custom.primary": "メインカラー", "settings.custom.secondary": "サブカラー", "settings.custom.tertiary": "第 3 カラー", "settings.custom.quaternary": "アクセント", "settings.custom.hexAria": "{label}の HEX 値", "settings.custom.pickerAria": "{label}を選択", "settings.custom.invalid": "有効な HEX カラーを入力してください（例：#526B83）", "settings.custom.reset": "このパレットの初期値に戻す", "settings.language.title": "言語", "settings.language.label": "表示言語", "settings.language.system": "システムに合わせる", "settings.language.zhCN": "简体中文", "settings.language.zhTW": "繁體中文", "settings.language.en": "English", "settings.language.ja": "日本語", "settings.data.kicker": "データと同期", "settings.data.title": "データと同期", "settings.sync.title": "ブラウザのクラウド同期", "settings.sync.hint": "ブラウザのアカウントでソースリストを端末間で同期します", "settings.sync.status.off": "オフ", "settings.sync.status.idle": "オン（同期待ち）", "settings.sync.status.ok": "ブラウザの同期ストレージに書き込みました", "settings.sync.status.error": "同期に失敗しました：{reason}", "settings.sync.note": "同期するのはソースリストだけで、保存先はブラウザ標準の同期ストレージです。端末間で反映されるには、ブラウザにログインして同期が有効になっている必要があります。", "settings.sync.aria": "ブラウザのクラウド同期を有効にする", "settings.import.title": "ソースリストをインポート", "settings.import.hint": "JSON ファイルから読み込み、マージまたは置き換えを選べます", "settings.import.button": "ファイルを選択", "settings.import.dialogTitle": "このリストをどう取り込みますか？", "settings.import.dialogBody": "ファイルには {total} 件のソースがあり、うち {duplicate} 件は現在のリストにあります。マージは現在のリストを残し、置き換えは現在のリストを破棄します。", "settings.import.merge": "マージしてインポート", "settings.import.replace": "置き換えてインポート", "settings.import.doneMerge": "マージしました：追加 {added} 件、更新 {updated} 件", "settings.import.doneReplace": "{count} 件のソースに置き換えました", "settings.export.title": "ソースリストをエクスポート", "settings.export.hint": "バックアップや別端末での読み込み用に、読みやすい JSON で書き出します", "settings.export.button": "JSON を書き出す", "settings.export.done": "{count} 件のソースを書き出しました", "settings.export.failed": "書き出しに失敗しました。もう一度お試しください", "settings.reset.kicker": "データの復元", "settings.reset.title": "初期化", "settings.reset.action": "初期化", "settings.reset.appearance": "外観を初期設定に戻す", "settings.reset.appearanceHint": "テーマモード、テーマカラー、言語を初期値に戻します", "settings.reset.all": "すべての設定を初期化", "settings.reset.allHint": "ソースリストを含むすべての項目を初期値に戻します", "settings.reset.appearanceTitle": "外観を初期設定に戻しますか？", "settings.reset.appearanceBody": "テーマモード、テーマカラー、言語が初期値に戻ります。ソースリストはそのままです。", "settings.reset.allTitle": "すべての設定を初期化しますか？", "settings.reset.allBody": "すべての項目が初期値に戻り、ソースリストは既定の 6 サイトに戻り、カスタム名も消去されます。この操作は取り消せません。", "settings.reset.doneAppearance": "外観を初期設定に戻しました", "settings.reset.doneAll": "すべての設定を初期化しました", "settings.about.kicker": "このアプリについて", "settings.about.title": "OpenTabPilot について", "settings.about.hint": "バージョン情報、プロジェクト情報、ライセンス", "settings.about.aria": "OpenTabPilot についてのページを開く", "dialog.removeTitle": "このソースを削除しますか？", "dialog.removeBody": "削除すると、「{domain}」のリンクは新しいタブで開かれなくなります。", "dialog.removeCurrentTitle": "現在のページを削除しますか？", "dialog.removeCurrentBody": "「{domain}」は OpenTabPilot の制御対象から外れます。", "toast.saved": "設定を保存しました", "toast.saveFailed": "保存できませんでした。ストレージの権限を確認してください", "toast.added": "ソースリストに追加しました", "toast.removed": "ソースリストから削除しました", "toast.duplicate": "このドメインはすでにソースリストにあります", "toast.invalid": "有効なドメインを入力してください（例：example.com）", "toast.enabled": "リンク制御を有効にしました", "toast.disabled": "リンク制御を一時停止しました", "toast.theme": "テーマを更新しました", "toast.language": "言語を更新しました", "toast.palette": "テーマカラーを更新しました", "toast.loadFailed": "設定を読み込めませんでした。既定値を表示しています", "toast.fetchFailed": "サイト名を取得できなかったため、ドメイン名を使用します", "toast.syncOn": "ブラウザのクラウド同期をオンにしました", "toast.syncOff": "ブラウザのクラウド同期をオフにしました", "transfer.error.invalidJson": "ファイルが有効な JSON ではありません", "transfer.error.wrongFormat": "OpenTabPilot が書き出したソースリストのファイルではありません", "transfer.error.unsupportedVersion": "ファイルのバージョンが新しすぎるため読み込めません", "transfer.error.noSources": "読み込めるソースがファイルにありません", "transfer.error.tooMany": "ソースが多すぎます（上限 {count} 件）", "transfer.error.readFailed": "ファイルを読み込めませんでした。もう一度お試しください", "menu.open": "設定パネルを開く", "menu.toggleEnabled": "有効状態を切り替える", "menu.toggleGoogle": "Google 検索結果の制御を切り替える", "menu.togglePaging": "Google のページ送りを新しいタブで開くかを切り替える", "menu.addCurrent": "現在のサイトをソースリストに追加", "about.intro": "クロスプラットフォームのタブ動作コントローラー。ブラウザ拡張機能とユーザースクリプトは、同じデザイン言語、ブランド資産、設定構造、ブロック判定ルールを共有しています。", "about.project.title": "プロジェクト情報", "about.project.name": "プロジェクト名", "about.project.author": "作者", "about.project.repo": "GitHub リポジトリ", "about.project.version": "現在のバージョン", "about.project.platform": "動作プラットフォーム", "about.project.channel": "リリースチャネル", "about.project.build": "ビルド識別子", "about.platform.browser": "ブラウザ拡張機能 · Chromium MV3", "about.platform.userscript": "ユーザースクリプト · Userscript", "about.release.title": "バージョン情報", "about.release.date": "更新日", "about.release.notes": "今回の変更", "about.release.highlights": "主な変更点", "about.release.known": "既知の問題", "about.license.title": "著作権とライセンス", "about.license.copyright": "著作権", "about.license.name": "ライセンス", "about.license.deps": "サードパーティ依存", "about.license.none": "未指定（後日記載）", "about.license.depsNone": "実行時のサードパーティ依存はありません", "about.licenseNote": "リポジトリにはまだ LICENSE ファイルがないため、ライセンスは推測せず「未指定」として表示しています。", "about.openRepo": "GitHub リポジトリを開く", "settings.logs.title": "実行ログ", "settings.logs.hint": "最近の操作と診断記録を書き出して問題を調査します", "settings.logs.button": "ログを書き出す", "settings.logs.done": "{count} 件のログを書き出しました", "settings.logs.failed": "ログの書き出しに失敗しました"}};
+  const OTP_META = {"name": "OpenTabPilot", "author": "BadFile", "repo": "https://github.com/BadFileSama/open-tabpilot", "license": null, "copyright": "© BadFile", "copyrightYear": null, "buildDate": "2026-12-26", "dependencies": [], "platforms": {"browser": {"version": "1.1.1", "build": "1.1.1-20261226", "channel": "stable"}, "userscript": {"version": "1.1.1", "build": "1.1.1-20261226", "channel": "stable"}}, "release": {"date": "2026-12-26", "notes": {"zh-CN": ["主界面重构：全局控制卡片成为唯一视觉主体，大尺寸开关配明确的开启/关闭状态。", "新增独立设置页（左上角齿轮进入）：外观、语言、数据与同步、恢复默认、关于。", "新增三色主体配色：6 套预设三色 + 自定义三色（实时预览、HEX 校验、恢复默认值）。", "新增「跟随 Chrome 浏览器颜色」选项；浏览器未提供主题颜色接口时明确禁用并说明原因。", "来源名单支持折叠/展开、搜索（名称/域名/网址）、内层独立滚动，数量徽标居中显示。", "「添加当前网页 / 移除当前网页」移至来源名单顶部；界面名称统一为「来源名单」。", "浏览器扩展版新增基于 chrome.storage.sync 的云同步（分块存储、合并策略、失败不清空本地）；油猴版不提供也不伪造。", "新增来源名单 JSON 导入/导出，支持合并或替换，兼容旧的纯数组格式。", "恢复默认拆分为「外观」与「全部设置」，均需二次确认。", "新增繁体中文与日本語，共支持四种语言。"], "en-US": ["Main view rebuilt: the global control card is now the single visual focus, with a large switch and explicit on/off states.", "Added a dedicated settings page (gear icon, top-left): appearance, language, data & sync, reset, about.", "Added three-colour accent palettes: six presets plus custom three-colour editing with live preview, HEX validation and reset.", "Added a \"Follow Chrome browser colours\" option; it is disabled with an explanation when the browser exposes no theme-colour API.", "The source list collapses/expands, has live search (name, domain, URL) and its own bounded inner scroll; the count badge is centred.", "Add/remove current page moved to the top of the source list area; UI wording unified as \"Source list\".", "Browser edition adds chrome.storage.sync cloud sync (chunked storage, merge rules, failures never clear local data); the userscript does not fake it.", "Added JSON import/export for the source list with merge or replace, compatible with the old plain-array format.", "Reset is split into appearance and all settings, both behind a confirmation dialog.", "Added Traditional Chinese and Japanese — four languages in total."]}, "highlights": {"zh-CN": ["新增共享 UI 应用层 src/ui/app.js：扩展与油猴渲染同一套主界面、设置页与关于页。", "新增 src/core/theme.js：由一组三色生成完整的 MD3 浅色/深色调色 Token。", "新增 src/core/transfer.js（导入导出与合并规则）与 src/core/sync.js（浏览器同步分块读写）。", "配置结构升级为 configVersion 2，旧配置自动迁移，旧字段与 fnt_* 键继续兼容。"], "en-US": ["New shared UI layer src/ui/app.js renders the same main view, settings page and about page on both platforms.", "New src/core/theme.js derives the full MD3 light/dark token set from a three-colour palette.", "New src/core/transfer.js (import/export and merge rules) and src/core/sync.js (chunked browser sync).", "Config schema is now configVersion 2 with automatic migration; legacy fields and fnt_* keys keep working."]}, "known": {"zh-CN": ["「跟随 Chrome 浏览器颜色」在 Chrome 不可用：Chrome 未向扩展开放主题颜色接口（仅 Firefox 系提供 browser.theme.getCurrent），该开关在 Chrome 内禁用并显示说明。", "本轮未执行真实浏览器 / 油猴环境的人工回归，验证范围为静态检查、单元测试与无头 Chromium 渲染。", "仓库尚未声明 LICENSE，信息页如实显示为「待补充」。"], "en-US": ["\"Follow Chrome browser colours\" is unavailable in Chrome: Chrome exposes no theme-colour API to extensions (only Firefox-family browsers provide browser.theme.getCurrent), so the switch stays disabled there with a note.", "No manual regression run in a real browser or userscript manager was performed this round; verification is limited to static checks, unit tests and headless Chromium rendering.", "The repository declares no LICENSE yet; the About page states this honestly."]}}};
   const OTP_LOGO_SVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 128 128\" width=\"128\" height=\"128\" fill=\"none\">\n  <title>OpenTabPilot</title>\n  <desc>Flat browser-window mark with an outward navigation arrow.</desc>\n  <!-- Brand tile -->\n  <rect x=\"4\" y=\"4\" width=\"120\" height=\"120\" rx=\"29\" fill=\"#6750A4\"/>\n\n  <!-- Browser window -->\n  <rect x=\"20\" y=\"27\" width=\"88\" height=\"76\" rx=\"12\" fill=\"#FFFFFF\"/>\n  <path d=\"M20 40.5C20 33.044 26.044 27 33.5 27h61C101.956 27 108 33.044 108 40.5V47H20v-6.5Z\" fill=\"#EADDFF\"/>\n  <circle cx=\"33\" cy=\"37\" r=\"3.5\" fill=\"#6750A4\"/>\n  <circle cx=\"45\" cy=\"37\" r=\"3.5\" fill=\"#6750A4\" opacity=\".72\"/>\n  <circle cx=\"57\" cy=\"37\" r=\"3.5\" fill=\"#6750A4\" opacity=\".48\"/>\n\n  <!-- New-tab / navigation arrow -->\n  <path d=\"M48 83.5 83.5 48\" stroke=\"#6750A4\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n  <path d=\"M64 48h19.5v19.5\" stroke=\"#6750A4\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n  <path d=\"M48 83.5h18\" stroke=\"#6750A4\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n  <path d=\"M48 83.5v-18\" stroke=\"#6750A4\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n</svg>\n";
+  const OTP_CHANNEL = "stable";
 
   /* ------------------------------------------------------------- styles */
   const OTP_MD3_CSS = "/* ==========================================================================\n   OpenTabPilot — Material Design 3 design system (shared by both platforms)\n   Scope: every selector lives under .otp so the same file can be injected as\n   an extension stylesheet or inlined into a Shadow DOM <style> element.\n   ========================================================================== */\n\n.otp {\n  /* --- primary ------------------------------------------------------- */\n  --md-primary: #6750a4;\n  --md-on-primary: #ffffff;\n  --md-primary-container: #eaddff;\n  --md-on-primary-container: #21005d;\n  --md-primary-fixed-dim: #d0bcff;\n\n  /* --- secondary ----------------------------------------------------- */\n  --md-secondary: #625b71;\n  --md-on-secondary: #ffffff;\n  --md-secondary-container: #e8def8;\n  --md-on-secondary-container: #1d192b;\n\n  /* --- tertiary ------------------------------------------------------ */\n  --md-tertiary: #7d5260;\n  --md-on-tertiary: #ffffff;\n  --md-tertiary-container: #ffd8e4;\n  --md-on-tertiary-container: #31111d;\n\n  /* --- error --------------------------------------------------------- */\n  --md-error: #b3261e;\n  --md-on-error: #ffffff;\n  --md-error-container: #f9dedc;\n  --md-on-error-container: #410e0b;\n\n  /* --- surfaces ------------------------------------------------------ */\n  --md-surface: #fef7ff;\n  --md-surface-dim: #ded8e1;\n  --md-surface-container-lowest: #ffffff;\n  --md-surface-container-low: #f7f2fa;\n  --md-surface-container: #f3edf7;\n  --md-surface-container-high: #ece6f0;\n  --md-surface-container-highest: #e6e0e9;\n  --md-on-surface: #1d1b20;\n  --md-on-surface-variant: #49454f;\n  --md-outline: #79747e;\n  --md-outline-variant: #cac4d0;\n  --md-inverse-surface: #322f35;\n  --md-inverse-on-surface: #f5eff7;\n  --md-inverse-primary: #d0bcff;\n  --md-scrim: #000000;\n\n  /* --- shape --------------------------------------------------------- */\n  --md-radius-xs: 4px;\n  --md-radius-sm: 8px;\n  --md-radius-md: 12px;\n  --md-radius-lg: 16px;\n  --md-radius-xl: 28px;\n  --md-radius-full: 999px;\n\n  /* --- elevation (MD3 tonal + shadow) -------------------------------- */\n  --md-elevation-1: 0 1px 2px rgba(0, 0, 0, 0.3), 0 1px 3px 1px rgba(0, 0, 0, 0.15);\n  --md-elevation-2: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 6px 2px rgba(0, 0, 0, 0.15);\n  --md-elevation-3: 0 4px 8px 3px rgba(0, 0, 0, 0.15), 0 1px 3px rgba(0, 0, 0, 0.3);\n\n  /* --- motion -------------------------------------------------------- */\n  --md-ease: cubic-bezier(0.2, 0, 0, 1);\n  --md-dur: 200ms;\n\n  /* --- type ---------------------------------------------------------- */\n  --md-font: \"Roboto\", \"Google Sans\", -apple-system, \"Segoe UI\", \"PingFang SC\",\n    \"Hiragino Sans GB\", \"Microsoft YaHei\", system-ui, sans-serif;\n  --md-mono: \"Roboto Mono\", ui-monospace, \"SFMono-Regular\", Consolas, monospace;\n\n  color-scheme: light;\n  font-family: var(--md-font);\n  color: var(--md-on-surface);\n  background: var(--md-surface);\n}\n\n.otp.otp-dark {\n  --md-primary: #d0bcff;\n  --md-on-primary: #381e72;\n  --md-primary-container: #4f378b;\n  --md-on-primary-container: #eaddff;\n  --md-primary-fixed-dim: #d0bcff;\n\n  --md-secondary: #ccc2dc;\n  --md-on-secondary: #332d41;\n  --md-secondary-container: #4a4458;\n  --md-on-secondary-container: #e8def8;\n\n  --md-tertiary: #efb8c8;\n  --md-on-tertiary: #492532;\n  --md-tertiary-container: #633b48;\n  --md-on-tertiary-container: #ffd8e4;\n\n  --md-error: #f2b8b5;\n  --md-on-error: #601410;\n  --md-error-container: #8c1d18;\n  --md-on-error-container: #f9dedc;\n\n  --md-surface: #141218;\n  --md-surface-dim: #141218;\n  --md-surface-container-lowest: #0f0d13;\n  --md-surface-container-low: #1d1b20;\n  --md-surface-container: #211f26;\n  --md-surface-container-high: #2b2930;\n  --md-surface-container-highest: #36343b;\n  --md-on-surface: #e6e0e9;\n  --md-on-surface-variant: #cac4d0;\n  --md-outline: #938f99;\n  --md-outline-variant: #49454f;\n  --md-inverse-surface: #e6e0e9;\n  --md-inverse-on-surface: #322f35;\n  --md-inverse-primary: #6750a4;\n\n  color-scheme: dark;\n}\n\n/* --------------------------------------------------------------------------\n   Reset / base\n   -------------------------------------------------------------------------- */\n\n.otp,\n.otp *,\n.otp *::before,\n.otp *::after {\n  box-sizing: border-box;\n}\n\n.otp * {\n  margin: 0;\n  padding: 0;\n}\n\n.otp button,\n.otp input,\n.otp select,\n.otp textarea {\n  font: inherit;\n  color: inherit;\n}\n\n.otp :focus-visible {\n  outline: 2px solid var(--md-primary);\n  outline-offset: 2px;\n}\n\n.otp ::-webkit-scrollbar {\n  width: 8px;\n  height: 8px;\n}\n\n.otp ::-webkit-scrollbar-thumb {\n  background: var(--md-outline-variant);\n  border-radius: var(--md-radius-full);\n}\n\n.otp ::-webkit-scrollbar-track {\n  background: transparent;\n}\n\n/* --------------------------------------------------------------------------\n   Typography\n   -------------------------------------------------------------------------- */\n\n.otp .md-display-small {\n  font-size: 36px;\n  line-height: 44px;\n  font-weight: 400;\n  letter-spacing: 0;\n}\n\n.otp .md-headline-small {\n  font-size: 24px;\n  line-height: 32px;\n  font-weight: 400;\n  letter-spacing: 0;\n}\n\n.otp .md-title-large {\n  font-size: 22px;\n  line-height: 28px;\n  font-weight: 400;\n  letter-spacing: 0;\n}\n\n.otp .md-title-medium {\n  font-size: 16px;\n  line-height: 24px;\n  font-weight: 500;\n  letter-spacing: 0.15px;\n}\n\n.otp .md-title-small {\n  font-size: 14px;\n  line-height: 20px;\n  font-weight: 500;\n  letter-spacing: 0.1px;\n}\n\n.otp .md-body-large {\n  font-size: 16px;\n  line-height: 24px;\n  font-weight: 400;\n  letter-spacing: 0.5px;\n}\n\n.otp .md-body-medium {\n  font-size: 14px;\n  line-height: 20px;\n  font-weight: 400;\n  letter-spacing: 0.25px;\n}\n\n.otp .md-body-small {\n  font-size: 12px;\n  line-height: 16px;\n  font-weight: 400;\n  letter-spacing: 0.4px;\n}\n\n.otp .md-label-large {\n  font-size: 14px;\n  line-height: 20px;\n  font-weight: 500;\n  letter-spacing: 0.1px;\n}\n\n.otp .md-label-medium {\n  font-size: 12px;\n  line-height: 16px;\n  font-weight: 500;\n  letter-spacing: 0.5px;\n}\n\n.otp .md-label-small {\n  font-size: 11px;\n  line-height: 16px;\n  font-weight: 500;\n  letter-spacing: 0.5px;\n}\n\n.otp .md-supporting {\n  font-size: 12px;\n  line-height: 16px;\n  color: var(--md-on-surface-variant);\n  letter-spacing: 0.4px;\n}\n\n.otp .md-mono {\n  font-family: var(--md-mono);\n  font-variant-numeric: tabular-nums;\n}\n\n.otp .md-eyebrow {\n  font-size: 11px;\n  line-height: 16px;\n  font-weight: 600;\n  letter-spacing: 0.8px;\n  text-transform: uppercase;\n  color: var(--md-primary);\n}\n\n/* --------------------------------------------------------------------------\n   Top app bar + icon buttons\n   -------------------------------------------------------------------------- */\n\n.otp .md-top-app-bar {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  padding: 12px 16px;\n  min-height: 64px;\n  background: var(--md-surface-container);\n  border-bottom: 1px solid var(--md-outline-variant);\n}\n\n.otp .md-top-app-bar-title {\n  font-size: 22px;\n  line-height: 28px;\n  font-weight: 400;\n  letter-spacing: 0;\n  flex: 1 1 auto;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.otp .md-icon-button {\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 40px;\n  height: 40px;\n  border: 0;\n  border-radius: var(--md-radius-full);\n  background: transparent;\n  color: var(--md-on-surface-variant);\n  cursor: pointer;\n  transition: background var(--md-dur) var(--md-ease), color var(--md-dur) var(--md-ease);\n}\n\n.otp .md-icon-button:hover {\n  background: color-mix(in srgb, var(--md-on-surface) 8%, transparent);\n  color: var(--md-on-surface);\n}\n\n.otp .md-icon-button:active {\n  background: color-mix(in srgb, var(--md-on-surface) 12%, transparent);\n}\n\n.otp .md-icon-button svg {\n  width: 22px;\n  height: 22px;\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 1.8;\n  stroke-linecap: round;\n  stroke-linejoin: round;\n}\n\n.otp .md-icon-label {\n  font-size: 11px;\n  line-height: 14px;\n}\n\n/* --------------------------------------------------------------------------\n   Cards / sections\n   -------------------------------------------------------------------------- */\n\n.otp .md-card {\n  background: var(--md-surface-container);\n  border-radius: var(--md-radius-lg);\n  padding: 4px 16px;\n}\n\n.otp .md-card-hero {\n  background: var(--md-primary-container);\n  color: var(--md-on-primary-container);\n  border-radius: var(--md-radius-lg);\n  padding: 16px;\n}\n\n.otp .md-card-hero .md-supporting {\n  color: color-mix(in srgb, var(--md-on-primary-container) 76%, transparent);\n}\n\n.otp .md-section {\n  padding: 0 16px;\n  margin-top: 20px;\n}\n\n.otp .md-section-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  margin-bottom: 8px;\n}\n\n.otp .md-section-head h2 {\n  font-size: 14px;\n  line-height: 20px;\n  font-weight: 600;\n  letter-spacing: 0.1px;\n  color: var(--md-on-surface-variant);\n}\n\n.otp .md-divider {\n  height: 1px;\n  background: var(--md-outline-variant);\n  border: 0;\n  margin: 0;\n}\n\n/* --------------------------------------------------------------------------\n   Rows\n   -------------------------------------------------------------------------- */\n\n.otp .md-row {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 16px;\n  min-height: 56px;\n  padding: 8px 0;\n}\n\n.otp .md-row-text {\n  min-width: 0;\n  flex: 1 1 auto;\n}\n\n.otp .md-row-title {\n  font-size: 15px;\n  line-height: 20px;\n  font-weight: 500;\n  letter-spacing: 0.1px;\n  color: var(--md-on-surface);\n}\n\n.otp .md-row-hint {\n  display: block;\n  margin-top: 2px;\n  font-size: 12px;\n  line-height: 16px;\n  letter-spacing: 0.3px;\n  color: var(--md-on-surface-variant);\n}\n\n/* --------------------------------------------------------------------------\n   Switch (MD3)\n   -------------------------------------------------------------------------- */\n\n.otp .md-switch {\n  position: relative;\n  flex: none;\n  display: inline-flex;\n  align-items: center;\n  width: 52px;\n  height: 32px;\n  cursor: pointer;\n}\n\n.otp .md-switch input {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  margin: 0;\n  opacity: 0;\n  cursor: pointer;\n}\n\n.otp .md-switch-track {\n  position: absolute;\n  inset: 0;\n  border-radius: var(--md-radius-full);\n  border: 2px solid var(--md-outline);\n  background: var(--md-surface-container-highest);\n  transition: background var(--md-dur) var(--md-ease), border-color var(--md-dur) var(--md-ease);\n}\n\n.otp .md-switch-thumb {\n  position: absolute;\n  top: 50%;\n  left: 6px;\n  width: 16px;\n  height: 16px;\n  border-radius: var(--md-radius-full);\n  background: var(--md-outline);\n  transform: translateY(-50%);\n  transition: width var(--md-dur) var(--md-ease), height var(--md-dur) var(--md-ease),\n    left var(--md-dur) var(--md-ease), background var(--md-dur) var(--md-ease);\n}\n\n.otp .md-switch input:checked ~ .md-switch-track {\n  background: var(--md-primary);\n  border-color: var(--md-primary);\n}\n\n.otp .md-switch input:checked ~ .md-switch-thumb {\n  left: 22px;\n  width: 24px;\n  height: 24px;\n  background: var(--md-on-primary);\n}\n\n.otp .md-switch input:disabled ~ .md-switch-track {\n  opacity: 0.38;\n}\n\n.otp .md-switch input:disabled ~ .md-switch-thumb {\n  opacity: 0.5;\n}\n\n.otp .md-switch input:focus-visible ~ .md-switch-track {\n  outline: 2px solid var(--md-primary);\n  outline-offset: 2px;\n}\n\n/* --------------------------------------------------------------------------\n   Buttons\n   -------------------------------------------------------------------------- */\n\n.otp .md-button {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 8px;\n  min-height: 40px;\n  padding: 0 20px;\n  border: 0;\n  border-radius: var(--md-radius-full);\n  font-size: 14px;\n  line-height: 20px;\n  font-weight: 500;\n  letter-spacing: 0.1px;\n  cursor: pointer;\n  white-space: nowrap;\n  transition: background var(--md-dur) var(--md-ease), box-shadow var(--md-dur) var(--md-ease),\n    opacity var(--md-dur) var(--md-ease);\n}\n\n.otp .md-button svg {\n  width: 18px;\n  height: 18px;\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 2;\n  stroke-linecap: round;\n  stroke-linejoin: round;\n}\n\n.otp .md-button-filled {\n  background: var(--md-primary);\n  color: var(--md-on-primary);\n}\n\n.otp .md-button-filled:hover {\n  box-shadow: var(--md-elevation-1);\n  background: color-mix(in srgb, var(--md-primary) 92%, var(--md-on-primary));\n}\n\n.otp .md-button-tonal {\n  background: var(--md-secondary-container);\n  color: var(--md-on-secondary-container);\n}\n\n.otp .md-button-tonal:hover {\n  box-shadow: var(--md-elevation-1);\n}\n\n.otp .md-button-outlined {\n  background: transparent;\n  color: var(--md-primary);\n  border: 1px solid var(--md-outline);\n}\n\n.otp .md-button-outlined:hover {\n  background: color-mix(in srgb, var(--md-primary) 8%, transparent);\n}\n\n.otp .md-button-text {\n  background: transparent;\n  color: var(--md-primary);\n  padding: 0 12px;\n}\n\n.otp .md-button-text:hover {\n  background: color-mix(in srgb, var(--md-primary) 8%, transparent);\n}\n\n.otp .md-button-danger {\n  background: transparent;\n  color: var(--md-error);\n  padding: 0 12px;\n}\n\n.otp .md-button-danger:hover {\n  background: color-mix(in srgb, var(--md-error) 8%, transparent);\n}\n\n.otp .md-button:disabled {\n  opacity: 0.38;\n  cursor: not-allowed;\n  box-shadow: none;\n}\n\n/* --------------------------------------------------------------------------\n   Outlined text field\n   -------------------------------------------------------------------------- */\n\n.otp .md-field {\n  position: relative;\n  display: block;\n  flex: 1 1 auto;\n  min-width: 0;\n}\n\n.otp .md-field input,\n.otp .md-field select {\n  width: 100%;\n  height: 52px;\n  padding: 0 16px;\n  border: 1px solid var(--md-outline);\n  border-radius: var(--md-radius-xs);\n  background: transparent;\n  color: var(--md-on-surface);\n  font-size: 15px;\n  line-height: 20px;\n  letter-spacing: 0.25px;\n  outline: none;\n  transition: border-color var(--md-dur) var(--md-ease);\n}\n\n.otp .md-field input::placeholder {\n  color: transparent;\n}\n\n.otp .md-field label {\n  position: absolute;\n  left: 12px;\n  top: 16px;\n  padding: 0 4px;\n  font-size: 15px;\n  line-height: 20px;\n  color: var(--md-on-surface-variant);\n  pointer-events: none;\n  background: var(--md-surface);\n  transition: transform var(--md-dur) var(--md-ease), color var(--md-dur) var(--md-ease),\n    font-size var(--md-dur) var(--md-ease);\n  transform-origin: left center;\n}\n\n.otp .md-field input:focus {\n  border-color: var(--md-primary);\n  border-width: 2px;\n  padding: 0 15px;\n}\n\n.otp .md-field input:focus ~ label,\n.otp .md-field input:not(:placeholder-shown) ~ label {\n  transform: translateY(-26px) scale(0.78);\n  color: var(--md-primary);\n}\n\n.otp .md-field input:not(:focus):not(:placeholder-shown) ~ label {\n  color: var(--md-on-surface-variant);\n}\n\n/* --------------------------------------------------------------------------\n   Outlined select\n   -------------------------------------------------------------------------- */\n\n.otp .md-select {\n  position: relative;\n  display: block;\n  flex: none;\n  width: 148px;\n  max-width: 48%;\n}\n\n.otp .md-select select {\n  width: 100%;\n  height: 48px;\n  padding: 0 40px 0 14px;\n  border: 1px solid var(--md-outline);\n  border-radius: var(--md-radius-xs);\n  background: transparent;\n  color: var(--md-on-surface);\n  font-size: 14px;\n  line-height: 20px;\n  appearance: none;\n  cursor: pointer;\n  outline: none;\n  text-overflow: ellipsis;\n}\n\n.otp .md-select select:focus {\n  border-color: var(--md-primary);\n  border-width: 2px;\n  padding-left: 13px;\n}\n\n.otp .md-select::after {\n  content: \"\";\n  position: absolute;\n  right: 14px;\n  top: 50%;\n  width: 8px;\n  height: 8px;\n  border-right: 2px solid var(--md-on-surface-variant);\n  border-bottom: 2px solid var(--md-on-surface-variant);\n  transform: translateY(-70%) rotate(45deg);\n  pointer-events: none;\n}\n\n.otp .md-select select option {\n  background: var(--md-surface-container-high);\n  color: var(--md-on-surface);\n}\n\n/* --------------------------------------------------------------------------\n   List items\n   -------------------------------------------------------------------------- */\n\n.otp .md-list-item {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  padding: 10px 8px;\n  border-radius: var(--md-radius-md);\n  transition: background var(--md-dur) var(--md-ease);\n}\n\n.otp .md-list-item:hover {\n  background: var(--md-surface-container-high);\n}\n\n.otp .md-list-item-icon {\n  flex: none;\n  width: 32px;\n  height: 32px;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  border-radius: var(--md-radius-full);\n  background: var(--md-secondary-container);\n  color: var(--md-on-secondary-container);\n  font-size: 12px;\n  font-weight: 700;\n  letter-spacing: 0;\n  text-transform: uppercase;\n}\n\n.otp .md-list-item-body {\n  min-width: 0;\n  flex: 1 1 auto;\n}\n\n.otp .md-list-item-title {\n  font-size: 14px;\n  line-height: 20px;\n  font-weight: 500;\n  letter-spacing: 0.1px;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.otp .md-list-item-subtitle {\n  font-size: 12px;\n  line-height: 16px;\n  color: var(--md-on-surface-variant);\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n\n.otp .md-list {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n}\n\n/* --------------------------------------------------------------------------\n   Badges / chips / empty states\n   -------------------------------------------------------------------------- */\n\n.otp .md-badge {\n  display: inline-flex;\n  align-items: center;\n  height: 20px;\n  min-width: 20px;\n  padding: 0 6px;\n  border-radius: var(--md-radius-full);\n  background: var(--md-secondary-container);\n  color: var(--md-on-secondary-container);\n  font-size: 11px;\n  font-weight: 600;\n  letter-spacing: 0.3px;\n}\n\n.otp .md-status {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  height: 26px;\n  padding: 0 10px 0 8px;\n  border-radius: var(--md-radius-full);\n  background: var(--md-surface-container-high);\n  color: var(--md-on-surface-variant);\n  font-size: 11px;\n  font-weight: 600;\n  letter-spacing: 0.4px;\n}\n\n.otp .md-status-dot {\n  width: 7px;\n  height: 7px;\n  border-radius: var(--md-radius-full);\n  background: var(--md-outline);\n}\n\n.otp .md-status.is-on {\n  background: var(--md-primary-container);\n  color: var(--md-on-primary-container);\n}\n\n.otp .md-status.is-on .md-status-dot {\n  background: var(--md-primary);\n}\n\n.otp .md-empty {\n  padding: 20px 16px;\n  text-align: center;\n  border-radius: var(--md-radius-md);\n  border: 1px dashed var(--md-outline-variant);\n  color: var(--md-on-surface-variant);\n  font-size: 12px;\n  line-height: 18px;\n}\n\n/* --------------------------------------------------------------------------\n   Snackbar\n   -------------------------------------------------------------------------- */\n\n.otp-snackbar {\n  position: fixed;\n  left: 50%;\n  bottom: 16px;\n  z-index: 2147483000;\n  max-width: min(400px, calc(100vw - 32px));\n  padding: 14px 16px;\n  border-radius: var(--md-radius-xs);\n  background: var(--md-inverse-surface);\n  color: var(--md-inverse-on-surface);\n  font-size: 14px;\n  line-height: 20px;\n  letter-spacing: 0.2px;\n  box-shadow: var(--md-elevation-3);\n  transform: translate(-50%, 24px);\n  opacity: 0;\n  pointer-events: none;\n  transition: opacity var(--md-dur) var(--md-ease), transform var(--md-dur) var(--md-ease);\n}\n\n.otp-snackbar.is-open {\n  opacity: 1;\n  transform: translate(-50%, 0);\n}\n\n/* --------------------------------------------------------------------------\n   Dialog\n   -------------------------------------------------------------------------- */\n\n.otp-dialog-scrim {\n  position: fixed;\n  inset: 0;\n  z-index: 2147483100;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 24px;\n  background: color-mix(in srgb, var(--md-scrim) 40%, transparent);\n  opacity: 0;\n  pointer-events: none;\n  transition: opacity var(--md-dur) var(--md-ease);\n}\n\n.otp-dialog-scrim.is-open {\n  opacity: 1;\n  pointer-events: auto;\n}\n\n.otp-dialog {\n  width: min(344px, 100%);\n  padding: 24px;\n  border-radius: var(--md-radius-xl);\n  background: var(--md-surface-container-high);\n  color: var(--md-on-surface);\n  box-shadow: var(--md-elevation-3);\n  transform: scale(0.94);\n  transition: transform var(--md-dur) var(--md-ease);\n}\n\n.otp-dialog-scrim.is-open .otp-dialog {\n  transform: scale(1);\n}\n\n.otp-dialog-icon {\n  display: flex;\n  justify-content: center;\n  margin-bottom: 16px;\n  color: var(--md-secondary);\n}\n\n.otp-dialog-icon svg {\n  width: 24px;\n  height: 24px;\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 1.8;\n  stroke-linecap: round;\n  stroke-linejoin: round;\n}\n\n.otp-dialog-headline {\n  font-size: 24px;\n  line-height: 32px;\n  font-weight: 400;\n  text-align: center;\n}\n\n.otp-dialog-body {\n  margin-top: 16px;\n  font-size: 14px;\n  line-height: 20px;\n  color: var(--md-on-surface-variant);\n  text-align: center;\n}\n\n.otp-dialog-actions {\n  display: flex;\n  justify-content: flex-end;\n  gap: 8px;\n  margin-top: 24px;\n}\n\n/* --------------------------------------------------------------------------\n   Tooltip\n   -------------------------------------------------------------------------- */\n\n.otp [data-tip] {\n  position: relative;\n}\n\n.otp [data-tip]::after {\n  content: attr(data-tip);\n  position: absolute;\n  left: 50%;\n  bottom: calc(100% + 8px);\n  z-index: 20;\n  padding: 6px 10px;\n  border-radius: var(--md-radius-xs);\n  background: var(--md-inverse-surface);\n  color: var(--md-inverse-on-surface);\n  font-size: 11px;\n  line-height: 14px;\n  font-weight: 500;\n  letter-spacing: 0.2px;\n  white-space: nowrap;\n  transform: translate(-50%, 4px);\n  opacity: 0;\n  pointer-events: none;\n  transition: opacity 120ms var(--md-ease), transform 120ms var(--md-ease);\n}\n\n.otp [data-tip]:hover::after,\n.otp [data-tip]:focus-visible::after {\n  opacity: 1;\n  transform: translate(-50%, 0);\n}\n\n/* --------------------------------------------------------------------------\n   Reduced motion\n   -------------------------------------------------------------------------- */\n\n@media (prefers-reduced-motion: reduce) {\n  .otp *,\n  .otp-snackbar,\n  .otp-dialog,\n  .otp-dialog-scrim {\n    transition: none !important;\n    animation: none !important;\n  }\n}\n";
@@ -383,7 +384,7 @@
  *
  * One config shape for both platforms:
  *   enabled, whitelist[{domain,name,auto}], language, theme,
- *   accent{preset,custom{primary,secondary,tertiary},followBrowser},
+ *   accent{preset,custom{primary,secondary,tertiary,quaternary}},
  *   googleEnabled, googlePagingNewTab, sync{enabled} (browser), panelPosition (userscript)
  *
  * `configVersion` marks the schema generation; absent means generation 1.
@@ -423,8 +424,7 @@
 
   const DEFAULT_ACCENT = Object.freeze({
     preset: "default",
-    custom: Object.freeze({ primary: "#526B83", secondary: "#A9BCCE", tertiary: "#18232E" }),
-    followBrowser: false
+    custom: Object.freeze({ primary: "#526B83", secondary: "#A9BCCE", tertiary: "#18232E", quaternary: "#B5654A" }),
   });
 
   const THEMES = ["system", "light", "dark"];
@@ -524,9 +524,9 @@
       custom: {
         primary: normalizeHexColor(custom.primary, DEFAULT_ACCENT.custom.primary),
         secondary: normalizeHexColor(custom.secondary, DEFAULT_ACCENT.custom.secondary),
-        tertiary: normalizeHexColor(custom.tertiary, DEFAULT_ACCENT.custom.tertiary)
+        tertiary: normalizeHexColor(custom.tertiary, DEFAULT_ACCENT.custom.tertiary),
+        quaternary: normalizeHexColor(custom.quaternary, DEFAULT_ACCENT.custom.quaternary)
       },
-      followBrowser: source.followBrowser === true
     };
   }
 
@@ -732,6 +732,34 @@
   }
 
   /**
+   * Selected text, but only when the selection actually overlaps `element`.
+   *
+   * The X tweet-text shortcut must stay out of the way while the user is
+   * selecting/copying that tweet, yet a leftover selection elsewhere on the
+   * page (another tweet, the composer, a stray character from a drag) must
+   * not disable the shortcut for every tweet afterwards.
+   */
+  function selectedTextWithin(element) {
+    try {
+      const selection = window.getSelection();
+      if (!selection || selection.isCollapsed || !selection.rangeCount) return "";
+      const text = String(selection).trim();
+      if (!text) return "";
+      if (!element || typeof selection.getRangeAt !== "function") return text;
+      const range = selection.getRangeAt(0);
+      if (typeof range.intersectsNode === "function") {
+        return range.intersectsNode(element) ? text : "";
+      }
+      if (typeof range.commonAncestorContainer !== "undefined" && element.contains) {
+        return element.contains(range.commonAncestorContainer) ? text : "";
+      }
+      return "";
+    } catch (error) {
+      return "";
+    }
+  }
+
+  /**
    * Returns a reason string when the click must be left to the page.
    * Returns "" when the click is eligible for interception.
    */
@@ -757,6 +785,25 @@
     return "";
   }
 
+  /**
+   * Trusted Types safe: parse markup with DOMParser and adopt it with
+   * importNode instead of assigning innerHTML. Pages that enforce
+   * TrustedHTML (YouTube, Google properties) throw on string assignment.
+   */
+  function setMarkup(node, markup) {
+    if (!node) return;
+    const text = String(markup === undefined || markup === null ? "" : markup).trim();
+    if (!text) return;
+    try {
+      const doc = new DOMParser().parseFromString(text, "text/html");
+      const source = doc.body && doc.body.firstElementChild;
+      if (!source) return;
+      node.replaceChildren(document.importNode(source, true));
+    } catch (error) {
+      /* never throw on Trusted Types pages */
+    }
+  }
+
   /** True when the pointer is on X/Twitter media that must keep its native lightbox. */
   function isXMediaClick(element) {
     if (!element || typeof element.closest !== "function") return false;
@@ -769,6 +816,154 @@
         element.closest('[data-testid="card.layoutSmall.media"]') ||
         (element.tagName === "IMG" && element.closest('a[href*="/photo/"]'))
     );
+  }
+
+
+  /* ------------------------------------------------------------- X / Twitter */
+
+  const X_STATUS_PATH_RE = /^\/[^/]+\/status\/(\d+)\/?$/;
+  const X_REPLY_LABEL_RE = /^(reply|回复|回覆|返信|responder|répondre)/i;
+  const X_BLOCKED_SELECTOR = [
+    '[data-testid="like"]', '[data-testid="unlike"]', '[data-testid="retweet"]', '[data-testid="unretweet"]',
+    '[data-testid="bookmark"]', '[data-testid="removeBookmark"]', '[data-testid="share"]', '[data-testid="caret"]',
+    "button", "input", "textarea", "select", "summary", "label", '[contenteditable="true"]',
+    '[role="button"]', '[role="menuitem"]', '[role="slider"]', '[role="tab"]', '[role="checkbox"]'
+  ].join(", ");
+
+  /** Parses a tweet permalink; rejects media/analytics/photo sub-paths. */
+  function parseXStatusUrl(href, origin) {
+    if (!href) return null;
+    let url;
+    try {
+      url = new URL(String(href), origin || undefined);
+    } catch (error) {
+      return null;
+    }
+    const host = String(url.hostname || "").toLowerCase();
+    if (!/(^|\.)(x\.com|twitter\.com)$/.test(host)) return null;
+    const match = X_STATUS_PATH_RE.exec(url.pathname);
+    if (!match) return null;
+    return { id: match[1], url: url.href };
+  }
+
+  function isXReplyTarget(element) {
+    if (!element || typeof element.closest !== "function") return false;
+    if (element.closest('[data-testid="reply"]')) return true;
+    const control = element.closest('button, [role="button"]');
+    if (!control || typeof control.getAttribute !== "function") return false;
+    const testId = control.getAttribute("data-testid") || "";
+    if (testId && testId !== "reply") return false;
+    const label = (control.getAttribute("aria-label") || "").trim();
+    return X_REPLY_LABEL_RE.test(label);
+  }
+
+  function isXBlockedControl(element) {
+    if (!element || typeof element.closest !== "function") return false;
+    return Boolean(element.closest(X_BLOCKED_SELECTOR));
+  }
+
+  function xNodesContain(scope, node) {
+    if (!scope || !node) return false;
+    if (scope === node) return true;
+    return typeof scope.contains === "function" && scope.contains(node);
+  }
+
+  function xAncestorDistance(a, b) {
+    const chain = [];
+    let node = a;
+    let guard = 0;
+    while (node && guard < 200) {
+      chain.push(node);
+      node = node.parentElement || null;
+      guard += 1;
+    }
+    let other = b;
+    let steps = 0;
+    guard = 0;
+    while (other && guard < 200) {
+      const idx = chain.indexOf(other);
+      if (idx !== -1) return idx + steps;
+      other = other.parentElement || null;
+      steps += 1;
+      guard += 1;
+    }
+    return 999;
+  }
+
+  /**
+   * Resolves the tweet URL for whatever was actually clicked.
+   *
+   * Candidates are status links inside the clicked tweet scope; links that
+   * belong to a nested quote container (deeper scope containing the target)
+   * win, then time-stamped timestamp anchors, then the closest link in DOM.
+   */
+  function resolveXTweetUrl(target, root, origin) {
+    if (!root || typeof root.querySelectorAll !== "function") return null;
+    const candidates = [];
+    root.querySelectorAll('a[href*="/status/"]').forEach((anchor) => {
+      const info = parseXStatusUrl(anchor.getAttribute && anchor.getAttribute("href"), origin);
+      if (!info) return;
+      const scope =
+        (anchor.closest && anchor.closest('[role="group"], article[data-testid="tweet"], [data-testid="cellInnerDiv"]')) || root;
+      if (scope !== root && !xNodesContain(scope, target)) return;
+      let depth = 0;
+      let node = scope;
+      while (node && node !== root && depth < 50) {
+        node = node.parentElement || null;
+        depth += 1;
+      }
+      candidates.push({
+        info: info,
+        scope: scope,
+        depth: depth,
+        hasTime: Boolean(anchor.querySelector && anchor.querySelector("time")),
+        distance: xAncestorDistance(target, anchor)
+      });
+    });
+    if (!candidates.length) return null;
+    candidates.sort((a, b) => {
+      if (a.depth !== b.depth) return b.depth - a.depth;
+      if (a.hasTime !== b.hasTime) return a.hasTime ? -1 : 1;
+      return a.distance - b.distance;
+    });
+    return candidates[0].info;
+  }
+
+  /**
+   * Classifies an X click before interception:
+   *   media   – keep native lightbox/video
+   *   reply   – comment button/count → open current tweet detail
+   *   anchor  – regular anchor → generic link path
+   *   native  – like/retweet/bookmark/share/inputs/controls → leave to X
+   *   tweet   – tweet body, timestamp-less text, surrounding click area
+   *   none    – not related to a tweet
+   */
+  function classifyXClick(deepTarget, origin) {
+    if (!deepTarget) return { action: "none" };
+    const element = deepTarget.nodeType === 1 ? deepTarget : deepTarget.parentElement || null;
+    if (!element || typeof element.closest !== "function") return { action: "none" };
+
+    if (isXMediaClick(element)) return { action: "media" };
+
+    if (isXReplyTarget(element)) {
+      const root = element.closest('article[data-testid="tweet"]') || element.closest('[data-testid="cellInnerDiv"]');
+      const resolved = resolveXTweetUrl(element, root, origin);
+      return resolved ? { action: "reply", url: resolved.url, id: resolved.id } : { action: "native" };
+    }
+
+    const anchor = element.closest("a[href]");
+    if (anchor) return { action: "anchor" };
+
+    if (isXBlockedControl(element)) return { action: "native" };
+
+    const textEl = element.closest('[data-testid="tweetText"]');
+    const article = element.closest('article[data-testid="tweet"]');
+    const cell = element.closest('[data-testid="cellInnerDiv"]');
+    if (!textEl && !article) return { action: "none" };
+    const root = article || cell;
+    const resolved = resolveXTweetUrl(element, root, origin);
+    if (!resolved) return { action: "native" };
+    return { action: "tweet", url: resolved.url, id: resolved.id, selectionScope: textEl || article };
   }
 
   /** Gemini / AI Studio keep URLs in data attributes rather than href. */
@@ -812,8 +1007,15 @@
     closestDeep: closestDeep,
     findAnchor: findAnchor,
     hasTextSelection: hasTextSelection,
+    selectedTextWithin: selectedTextWithin,
     ignoreReason: ignoreReason,
+    setMarkup: setMarkup,
     isXMediaClick: isXMediaClick,
+    parseXStatusUrl: parseXStatusUrl,
+    isXReplyTarget: isXReplyTarget,
+    isXBlockedControl: isXBlockedControl,
+    resolveXTweetUrl: resolveXTweetUrl,
+    classifyXClick: classifyXClick,
     extractDataUrl: extractDataUrl,
     findGeminiLink: findGeminiLink,
     googleAnchorHints: googleAnchorHints
@@ -824,7 +1026,7 @@
 /**
  * OpenTabPilot accent / theme engine.
  *
- * Turns a three-colour palette (primary, secondary, tertiary) into the MD3
+ * Turns a four-colour palette (primary, secondary, tertiary, quaternary) into the MD3
  * token set used by design/md3.css, for light and dark schemes. Pure and
  * DOM-free so both platforms and the unit tests share one implementation.
  */
@@ -841,21 +1043,20 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
 
-  const DEFAULT_COLORS = { primary: "#526B83", secondary: "#A9BCCE", tertiary: "#18232E" };
+  const DEFAULT_COLORS = { primary: "#526B83", secondary: "#A9BCCE", tertiary: "#18232E", quaternary: "#B5654A" };
 
   const PRESETS = [
     { id: "default", colors: DEFAULT_COLORS },
-    { id: "ocean", colors: { primary: "#3B5BA9", secondary: "#9FB3D9", tertiary: "#131C33" } },
-    { id: "forest", colors: { primary: "#3F6B52", secondary: "#A6C1B2", tertiary: "#12231A" } },
-    { id: "amber", colors: { primary: "#8A6218", secondary: "#D8C299", tertiary: "#241B0D" } },
-    { id: "rose", colors: { primary: "#8E4358", secondary: "#D3ABB6", tertiary: "#29121A" } },
-    { id: "violet", colors: { primary: "#5B4B9E", secondary: "#B7AEDB", tertiary: "#18132E" } }
+    { id: "ocean", colors: { primary: "#3B5BA9", secondary: "#9FB3D9", tertiary: "#131C33", quaternary: "#D08A3E" } },
+    { id: "forest", colors: { primary: "#3F6B52", secondary: "#A6C1B2", tertiary: "#12231A", quaternary: "#C9A227" } },
+    { id: "amber", colors: { primary: "#8A6218", secondary: "#D8C299", tertiary: "#241B0D", quaternary: "#3F7CAC" } },
+    { id: "rose", colors: { primary: "#8E4358", secondary: "#D3ABB6", tertiary: "#29121A", quaternary: "#3E8E8A" } },
+    { id: "violet", colors: { primary: "#5B4B9E", secondary: "#B7AEDB", tertiary: "#18132E", quaternary: "#C98A3C" } }
   ];
 
   const DEFAULT_ACCENT = Object.freeze({
     preset: "default",
-    custom: DEFAULT_COLORS,
-    followBrowser: false
+    custom: DEFAULT_COLORS
   });
 
   const THEMES = ["system", "light", "dark"];
@@ -991,7 +1192,8 @@
     return {
       primary: normalizeHex(source.primary) || DEFAULT_COLORS.primary,
       secondary: normalizeHex(source.secondary) || DEFAULT_COLORS.secondary,
-      tertiary: normalizeHex(source.tertiary) || DEFAULT_COLORS.tertiary
+      tertiary: normalizeHex(source.tertiary) || DEFAULT_COLORS.tertiary,
+      quaternary: normalizeHex(source.quaternary) || DEFAULT_COLORS.quaternary
     };
   }
 
@@ -1000,8 +1202,7 @@
     const preset = source.preset === "custom" || isPresetId(source.preset) ? source.preset : "default";
     return {
       preset: preset,
-      custom: normalizeColors(source.custom),
-      followBrowser: source.followBrowser === true
+      custom: normalizeColors(source.custom)
     };
   }
 
@@ -1019,6 +1220,7 @@
     const p = rgbToHsl(hexToRgb(colors.primary));
     const s = rgbToHsl(hexToRgb(colors.secondary));
     const t = rgbToHsl(hexToRgb(colors.tertiary));
+    const q = rgbToHsl(hexToRgb(colors.quaternary));
     const hue = p.h;
 
     const tokens = {};
@@ -1039,6 +1241,11 @@
       tokens["--md-on-tertiary"] = pickOn(colors.tertiary, "#0E1419");
       tokens["--md-tertiary-container"] = hsl(colors.tertiary, clamp(t.s, 8, 34), 86);
       tokens["--md-on-tertiary-container"] = hsl(colors.tertiary, clamp(t.s, 10, 40), 13);
+
+      tokens["--md-quaternary"] = colors.quaternary;
+      tokens["--md-on-quaternary"] = pickOn(colors.quaternary, "#0E1419");
+      tokens["--md-quaternary-container"] = hsl(colors.quaternary, clamp(q.s, 20, 60), 90);
+      tokens["--md-on-quaternary-container"] = hsl(colors.quaternary, clamp(q.s, 24, 70), 14);
 
       tokens["--md-surface"] = hsl(colors.primary, 22, 98.6);
       tokens["--md-surface-dim"] = hsl(colors.primary, 16, 86);
@@ -1076,6 +1283,11 @@
       tokens["--md-tertiary-container"] = hsl(colors.tertiary, 12, 30);
       tokens["--md-on-tertiary-container"] = hsl(colors.tertiary, 12, 90);
 
+      tokens["--md-quaternary"] = hsl(colors.quaternary, clamp(q.s, 26, 68), 76);
+      tokens["--md-on-quaternary"] = hsl(colors.quaternary, 28, 16);
+      tokens["--md-quaternary-container"] = hsl(colors.quaternary, clamp(q.s, 18, 40), 30);
+      tokens["--md-on-quaternary-container"] = hsl(colors.quaternary, 30, 90);
+
       tokens["--md-surface"] = hslToHex(hue, 20, 8.5);
       tokens["--md-surface-dim"] = hslToHex(hue, 18, 7);
       tokens["--md-surface-container-lowest"] = hslToHex(hue, 22, 6.5);
@@ -1098,41 +1310,6 @@
     }
 
     return tokens;
-  }
-
-  /* --------------------------------------------------- browser theme handoff */
-
-  /**
-   * Feature-detects a browser theme API. Chromium does not expose the active
-   * theme's colours to ordinary extensions (there is no chrome.theme.getCurrent
-   * in Chrome); Firefox's browser.theme.getCurrent does. We only report what
-   * actually exists — the UI disables the option when this returns null.
-   */
-  function detectBrowserThemeApi(scope) {
-    const globalScope = scope || (typeof globalThis !== "undefined" ? globalThis : null);
-    if (!globalScope) return null;
-    const candidates = [globalScope.browser, globalScope.chrome];
-    for (const candidate of candidates) {
-      if (candidate && candidate.theme && typeof candidate.theme.getCurrent === "function") {
-        return candidate.theme;
-      }
-    }
-    return null;
-  }
-
-  /** Maps a WebExtension theme object into our three brand colours. */
-  function paletteFromBrowserTheme(theme) {
-    const colors = theme && theme.colors;
-    if (!colors) return null;
-    const primary = normalizeHex(colors.frame || colors.toolbar || colors.tab_selected || "");
-    if (!primary) return null;
-    const secondary =
-      normalizeHex(colors.tab_line || colors.toolbar_field || colors.ntp_background || "") ||
-      hsl(primary, 40, 72);
-    const tertiary =
-      normalizeHex(colors.tab_text || colors.toolbar_text || colors.sidebar || "") ||
-      hsl(primary, 24, 18);
-    return { primary: primary, secondary: secondary, tertiary: tertiary };
   }
 
   function resolveScheme(themeMode, systemPrefersDark) {
@@ -1158,9 +1335,116 @@
     normalizeAccent: normalizeAccent,
     resolveColors: resolveColors,
     buildTokens: buildTokens,
-    detectBrowserThemeApi: detectBrowserThemeApi,
-    paletteFromBrowserTheme: paletteFromBrowserTheme,
     resolveScheme: resolveScheme
+  };
+});
+
+
+/**
+ * OpenTabPilot diagnostic log ring buffer (shared by both platforms).
+ *
+ * Keeps the last MAX entries in memory for export; only warnings and errors
+ * are echoed to the console so routine UI recovery never spams DevTools.
+ */
+(function (root, factory) {
+  "use strict";
+
+  const api = factory();
+
+  if (typeof module === "object" && module !== null && module.exports) {
+    module.exports = api;
+  }
+
+  if (root) root.OpenTabPilotLog = api;
+})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+  "use strict";
+
+  const MAX = 400;
+  const PREFIX = "[OpenTabPilot]";
+  const entries = [];
+  const listeners = [];
+
+  function safeDetail(detail) {
+    if (detail === undefined) return "";
+    try {
+      if (detail instanceof Error) return detail.name + ": " + detail.message;
+      if (typeof detail === "string") return detail.slice(0, 500);
+      return JSON.stringify(detail).slice(0, 500);
+    } catch (error) {
+      return String(detail).slice(0, 500);
+    }
+  }
+
+  function stamp() {
+    const d = new Date();
+    const pad = (n) => String(n).padStart(2, "0");
+    return (
+      d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + " " +
+      pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds())
+    );
+  }
+
+  function push(level, scope, event, detail) {
+    const entry = { time: Date.now(), level: level, scope: scope || "app", event: event || "", detail: safeDetail(detail) };
+    entries.push(entry);
+    if (entries.length > MAX) entries.splice(0, entries.length - MAX);
+    if (listeners.length) {
+      listeners.forEach((fn) => { try { fn(entry); } catch (e) {} });
+    }
+    return entry;
+  }
+
+  function info(scope, event, detail) {
+    return push("info", scope, event, detail);
+  }
+
+  function warn(scope, event, detail) {
+    try { console.warn(PREFIX + " " + scope + " " + event + (detail === undefined ? "" : " " + safeDetail(detail))); } catch (e) {}
+    return push("warn", scope, event, detail);
+  }
+
+  function error(scope, event, detail) {
+    try { console.error(PREFIX + " " + scope + " " + event + (detail === undefined ? "" : " " + safeDetail(detail))); } catch (e) {}
+    return push("error", scope, event, detail);
+  }
+
+  function clear() {
+    entries.length = 0;
+  }
+
+  function list() {
+    return entries.slice();
+  }
+
+  function exportText(header) {
+    const out = [];
+    out.push("# OpenTabPilot diagnostic log");
+    if (header) out.push("# " + String(header).slice(0, 300));
+    out.push("# entries: " + entries.length);
+    entries.forEach((e) => {
+      out.push(stampFrom(e.time) + " [" + e.level + "] " + e.scope + " :: " + e.event + (e.detail ? " :: " + e.detail : ""));
+    });
+    return out.join("\n") + "\n";
+  }
+
+  function stampFrom(ms) {
+    const d = new Date(ms);
+    const pad = (n) => String(n).padStart(2, "0");
+    return (
+      d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + " " +
+      pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds())
+    );
+  }
+
+  return {
+    PREFIX: PREFIX,
+    MAX: MAX,
+    info: info,
+    warn: warn,
+    error: error,
+    clear: clear,
+    list: list,
+    exportText: exportText
   };
 });
 
@@ -1397,6 +1681,25 @@
     external: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-8.5 8.5M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg>'
   };
 
+  /**
+   * Trusted Types safe: parse markup with DOMParser and adopt the node with
+   * importNode instead of assigning innerHTML (YouTube and other Google
+   * properties enforce TrustedHTML and would throw on string assignment).
+   */
+  function setMarkup(node, markup) {
+    if (!node) return;
+    const text = String(markup === undefined || markup === null ? "" : markup).trim();
+    if (!text) return;
+    try {
+      const doc = new DOMParser().parseFromString(text, "text/html");
+      const source = doc.body && doc.body.firstElementChild;
+      if (!source) return;
+      node.replaceChildren(document.importNode(source, true));
+    } catch (error) {
+      /* never throw on Trusted Types pages */
+    }
+  }
+
   function el(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -1452,7 +1755,7 @@
     const hero = el("header", "otp-about-hero");
 
     const logo = el("div", "otp-about-logo");
-    logo.innerHTML = options.logoMarkup || "";
+    setMarkup(logo, options.logoMarkup || "");
     logo.setAttribute("aria-hidden", "true");
 
     const brand = el("div", "otp-about-brand");
@@ -1480,7 +1783,7 @@
     repoLink.title = t("about.openRepo");
     repoLink.appendChild(el("span", null, meta.repo.replace(/^https?:\/\//, "")));
     const repoIcon = el("span", "otp-about-link-icon");
-    repoIcon.innerHTML = ICONS.external;
+    setMarkup(repoIcon, ICONS.external);
     repoLink.appendChild(repoIcon);
 
     project.appendChild(infoRow("about.project.name", meta.name, t));
@@ -1578,6 +1881,25 @@
 
   /* ------------------------------------------------------------ tiny helpers */
 
+  /**
+   * Trusted Types safe: parse markup with DOMParser and adopt the node with
+   * importNode instead of assigning innerHTML (YouTube and other Google
+   * properties enforce TrustedHTML and would throw on string assignment).
+   */
+  function setMarkup(node, markup) {
+    if (!node) return;
+    const text = String(markup === undefined || markup === null ? "" : markup).trim();
+    if (!text) return;
+    try {
+      const doc = new DOMParser().parseFromString(text, "text/html");
+      const source = doc.body && doc.body.firstElementChild;
+      if (!source) return;
+      node.replaceChildren(document.importNode(source, true));
+    } catch (error) {
+      /* never throw on Trusted Types pages */
+    }
+  }
+
   function el(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -1589,7 +1911,7 @@
     const button = el("button", "md-icon-button" + (className ? " " + className : ""));
     button.type = "button";
     button.setAttribute("aria-label", label);
-    button.innerHTML = ICONS[name] || "";
+    setMarkup(button, ICONS[name] || "");
     button.addEventListener("click", onClick);
     return button;
   }
@@ -1683,7 +2005,6 @@
 
     let tokens = {};
     let dark = false;
-    let browserPalette = null;
     let snackbar = null;
     let toastTimer = 0;
     let dialogOpen = null;
@@ -1728,10 +2049,7 @@
     function applyThemeNow() {
       dark = Theme.resolveScheme(config.theme, systemPrefersDark()) === "dark";
 
-      let colors = Theme.resolveColors(config.accent);
-      if (config.accent.followBrowser && capabilities.browserTheme === "supported" && browserPalette) {
-        colors = browserPalette;
-      }
+      const colors = Theme.resolveColors(config.accent);
       tokens = Theme.buildTokens(colors, dark ? "dark" : "light");
 
       if (hooks.applyTheme) hooks.applyTheme(tokens, dark);
@@ -1739,18 +2057,6 @@
       if (dialogOpen && dialogOpen.scrim) styleElement(dialogOpen.scrim);
     }
 
-    async function loadBrowserPalette() {
-      if (capabilities.browserTheme !== "supported" || typeof hooks.readBrowserTheme !== "function") {
-        browserPalette = null;
-        return null;
-      }
-      try {
-        browserPalette = await hooks.readBrowserTheme();
-      } catch (error) {
-        browserPalette = null;
-      }
-      return browserPalette;
-    }
 
     /* ---------------------------------------------------------- persistence */
 
@@ -1800,7 +2106,7 @@
 
         const dialog = el("div", "otp-dialog");
         const iconWrap = el("div", "otp-dialog-icon");
-        iconWrap.innerHTML = ICONS[options.icon || "warn"] || ICONS.warn;
+        setMarkup(iconWrap, ICONS[options.icon || "warn"] || ICONS.warn);
 
         const headline = el("h2", "otp-dialog-headline", options.title);
         headline.id = "otpDialogHeadline";
@@ -2015,7 +2321,7 @@
 
         const brand = el("div", "otp-topbar-brand");
         const logo = el("span", "otp-topbar-logo");
-        logo.innerHTML = host.logoMarkup || "";
+        setMarkup(logo, host.logoMarkup || "");
         logo.setAttribute("aria-hidden", "true");
         brand.append(logo, el("span", "otp-topbar-name", META.name || "OpenTabPilot"));
         bar.appendChild(brand);
@@ -2128,7 +2434,7 @@
       head.appendChild(spacer);
       head.appendChild(el("span", "otp-source-summary", t("main.sources.count", { count: config.whitelist.length })));
       const chevron = el("span", "otp-chevron" + (state.sourcesOpen ? " is-open" : ""));
-      chevron.innerHTML = ICONS.chevron;
+      setMarkup(chevron, ICONS.chevron);
       head.appendChild(chevron);
 
       head.addEventListener("click", () => {
@@ -2172,7 +2478,7 @@
 
       const search = el("label", "otp-search");
       const icon = el("span", "otp-search-icon");
-      icon.innerHTML = ICONS.search;
+      setMarkup(icon, ICONS.search);
       const input = document.createElement("input");
       input.type = "search";
       input.className = "otp-search-input";
@@ -2228,11 +2534,13 @@
       swatch.style.background =
         "conic-gradient(from 200deg, " +
         colors.primary +
-        " 0 33.333%, " +
+        " 0 25%, " +
         colors.secondary +
-        " 33.333% 66.666%, " +
+        " 25% 50%, " +
         colors.tertiary +
-        " 66.666% 100%)";
+        " 50% 75%, " +
+        colors.quaternary +
+        " 75% 100%)";
       return swatch;
     }
 
@@ -2256,7 +2564,7 @@
         card.appendChild(el("span", "otp-palette-name", t("settings.palette." + preset.id)));
         if (activePreset === preset.id) {
           const mark = el("span", "otp-palette-check");
-          mark.innerHTML = ICONS.check;
+          setMarkup(mark, ICONS.check);
           card.appendChild(mark);
         }
         card.addEventListener("click", async () => {
@@ -2282,7 +2590,7 @@
       customCard.appendChild(el("span", "otp-palette-name", t("settings.palette.custom")));
       if (customSelected) {
         const mark = el("span", "otp-palette-check");
-        mark.innerHTML = ICONS.check;
+        setMarkup(mark, ICONS.check);
         customCard.appendChild(mark);
       }
       customCard.addEventListener("click", async () => {
@@ -2307,7 +2615,8 @@
         config.accent.custom = {
           primary: Theme.DEFAULT_COLORS.primary,
           secondary: Theme.DEFAULT_COLORS.secondary,
-          tertiary: Theme.DEFAULT_COLORS.tertiary
+          tertiary: Theme.DEFAULT_COLORS.tertiary,
+          quaternary: Theme.DEFAULT_COLORS.quaternary
         };
         if (config.accent.preset === "custom") config.accent.preset = "default";
         await persist("toast.palette");
@@ -2317,7 +2626,7 @@
       head.appendChild(reset);
       custom.appendChild(head);
 
-      const colors = ["primary", "secondary", "tertiary"];
+      const colors = ["primary", "secondary", "tertiary", "quaternary"];
       let errorNode = null;
 
       colors.forEach((key) => {
@@ -2348,7 +2657,8 @@
           const merged = {
             primary: config.accent.custom.primary,
             secondary: config.accent.custom.secondary,
-            tertiary: config.accent.custom.tertiary
+            tertiary: config.accent.custom.tertiary,
+            quaternary: config.accent.custom.quaternary
           };
           config.accent.preset = "custom";
           config.accent.custom = merged;
@@ -2421,7 +2731,7 @@
         if (old) old.remove();
         if (selected && entry === target) {
           const mark = el("span", "otp-palette-check");
-          mark.innerHTML = ICONS.check;
+          setMarkup(mark, ICONS.check);
           entry.node.appendChild(mark);
         }
       });
@@ -2438,7 +2748,7 @@
         if (old) old.remove();
         if (customActive) {
           const mark = el("span", "otp-palette-check");
-          mark.innerHTML = ICONS.check;
+          setMarkup(mark, ICONS.check);
           paletteRefs.customCard.appendChild(mark);
         }
       }
@@ -2483,29 +2793,6 @@
       const paletteCard = el("div", "md-card otp-palette-card-wrap");
       paletteCard.appendChild(buildPaletteSection());
       section.appendChild(paletteCard);
-
-      /* follow browser colour */
-      const followCard = el("div", "md-card");
-      const supported = capabilities.browserTheme === "supported";
-      const followRow = row(
-        t("settings.follow.title"),
-        supported ? t("settings.follow.hint") : t("settings.follow.hintUnsupported"),
-        switchControl({
-          ariaLabel: t("settings.follow.title"),
-          checked: supported && config.accent.followBrowser === true,
-          disabled: !supported,
-          onChange: async (checked) => {
-            config.accent.followBrowser = checked;
-            if (checked) await loadBrowserPalette();
-            await persist("toast.palette");
-            applyThemeNow();
-            render();
-          }
-        })
-      );
-      if (!supported) followRow.classList.add("is-disabled");
-      followCard.appendChild(followRow);
-      section.appendChild(followCard);
 
       return section;
     }
@@ -2600,6 +2887,23 @@
       exportButton.addEventListener("click", () => runExport());
       ioCard.appendChild(row(t("settings.export.title"), t("settings.export.hint"), exportButton));
       section.appendChild(ioCard);
+
+      const logsCard = el("div", "md-card");
+      const logsButton = el("button", "md-button md-button-text otp-btn-sm", t("settings.logs.button"));
+      logsButton.type = "button";
+      logsButton.addEventListener("click", async () => {
+        try {
+          const Log = globalThis.OpenTabPilotLog;
+          const text = Log ? Log.exportText("OpenTabPilot " + (META.version || "") + " (" + (META.build || META.buildDate || "") + ")") : "";
+          const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+          await hooks.exportLogs(text, "opentabpilot-log-" + stamp + ".log");
+          showToast(t("settings.logs.done", { count: Log ? Log.list().length : 0 }));
+        } catch (error) {
+          showToast(t("settings.logs.failed"));
+        }
+      });
+      logsCard.appendChild(row(t("settings.logs.title"), t("settings.logs.hint"), logsButton));
+      section.appendChild(logsCard);
 
       return section;
     }
@@ -2731,7 +3035,7 @@
       button.setAttribute("aria-label", t("settings.about.aria"));
 
       const iconWrap = el("span", "otp-about-entry-icon");
-      iconWrap.innerHTML = host.logoMarkup || "";
+      setMarkup(iconWrap, host.logoMarkup || "");
       iconWrap.setAttribute("aria-hidden", "true");
 
       const body = el("span", "md-list-item-body");
@@ -2739,7 +3043,7 @@
       body.appendChild(el("span", "md-list-item-subtitle", t("settings.about.hint")));
 
       const chevron = el("span", "otp-chevron otp-chevron-static");
-      chevron.innerHTML = ICONS.chevron;
+      setMarkup(chevron, ICONS.chevron);
 
       button.append(iconWrap, body, chevron);
       button.addEventListener("click", () => {
@@ -2831,13 +3135,6 @@
 
     render();
 
-    if (capabilities.browserTheme === "supported" && config.accent.followBrowser) {
-      loadBrowserPalette().then(() => {
-        applyThemeNow();
-        render();
-      });
-    }
-
     return {
       render: render,
       refresh: render,
@@ -2847,11 +3144,6 @@
       addSource: addSource,
       t: t,
       getLanguage: () => state.language,
-      reloadBrowserTheme: async () => {
-        await loadBrowserPalette();
-        applyThemeNow();
-        render();
-      },
       setCurrentHost: (value) => {
         currentHost = value || "";
         if (state.view === "main") render();
@@ -2876,8 +3168,10 @@ const Policy = window.OpenTabPilotPolicy;
 const Dom = window.OpenTabPilotDom;
 const ConfigAPI = window.OpenTabPilotConfig;
 const AppAPI = window.OpenTabPilotApp;
+const Log = window.OpenTabPilotLog;
 
 const STORAGE_KEY = "otp_config";
+const HOST_TAG = "opentabpilot-host";
 const LEGACY_KEYS = [
   "fnt_enabled",
   "fnt_whitelist",
@@ -2896,6 +3190,9 @@ let shadow = null;
 let panelNode = null;
 let fabNode = null;
 let panelOpen = false;
+let uiObserver = null;
+let repairTimer = 0;
+let buildingUI = false;
 
 /* ------------------------------------------------------------------ storage */
 
@@ -2917,8 +3214,14 @@ function loadConfig() {
     raw = GM_getValue(STORAGE_KEY, null);
   } catch (error) {
     raw = null;
+    if (Log) Log.error("config", "read-failed", error);
   }
-  return ConfigAPI.migrateConfig(raw, readLegacy(), { platform: "userscript" });
+  try {
+    return ConfigAPI.migrateConfig(raw, readLegacy(), { platform: "userscript" });
+  } catch (error) {
+    if (Log) Log.error("config", "migrate-failed", error);
+    return ConfigAPI.defaultConfig({ platform: "userscript" });
+  }
 }
 
 function saveConfig(serialized) {
@@ -3059,30 +3362,104 @@ function fetchSiteName(domain) {
 /* ------------------------------------------------------------------ positioning */
 
 function clampPosition() {
+  const pos = config.panelPosition || (config.panelPosition = { right: 16, bottom: 80 });
+  const vw = Math.max(320, Number(window.innerWidth) || 0);
+  const vh = Math.max(240, Number(window.innerHeight) || 0);
+  const edge = 4;
+  const maxRight = Math.max(edge, vw - 72);
+  const maxBottom = Math.max(edge, vh - 72);
+  const right = Number(pos.right);
+  const bottom = Number(pos.bottom);
+  pos.right = Number.isFinite(right) ? Math.min(Math.max(edge, Math.round(right)), maxRight) : 16;
+  pos.bottom = Number.isFinite(bottom) ? Math.min(Math.max(edge, Math.round(bottom)), maxBottom) : 80;
+  return pos;
+}
+
+/** Inline !important isolation so page/global CSS cannot move or hide the host. */
+function styleHost() {
+  if (!host) return;
   const pos = config.panelPosition;
-  const maxRight = Math.max(0, window.innerWidth - 72);
-  const maxBottom = Math.max(0, window.innerHeight - 72);
-  pos.right = Math.min(Math.max(0, pos.right), maxRight);
-  pos.bottom = Math.min(Math.max(0, pos.bottom), maxBottom);
+  const props = {
+    position: "fixed",
+    right: pos.right + "px",
+    bottom: pos.bottom + "px",
+    left: "auto",
+    top: "auto",
+    width: "auto",
+    height: "auto",
+    "min-width": "0",
+    "min-height": "0",
+    "max-width": "none",
+    "max-height": "none",
+    margin: "0",
+    padding: "0",
+    border: "0",
+    transform: "none",
+    filter: "none",
+    "clip-path": "none",
+    opacity: "1",
+    visibility: "visible",
+    display: "block",
+    overflow: "visible",
+    background: "transparent",
+    "box-sizing": "content-box",
+    "pointer-events": "auto",
+    "z-index": "2147483647"
+  };
+  Object.keys(props).forEach((name) => host.style.setProperty(name, props[name], "important"));
 }
 
 function applyPosition() {
   if (!host) return;
-  host.style.right = config.panelPosition.right + "px";
-  host.style.bottom = config.panelPosition.bottom + "px";
+  clampPosition();
+  host.style.setProperty("right", config.panelPosition.right + "px", "important");
+  host.style.setProperty("bottom", config.panelPosition.bottom + "px", "important");
   layoutPanel();
 }
 
-/**
- * The panel opens upwards from the floating entry, so its max height has to be
- * clamped against the entry position, not just the viewport, or the top of the
- * panel ends up above the fold on short windows.
- */
+/** Keeps the panel inside the viewport and anchored to the floating entry. */
 function layoutPanel() {
   if (!panelNode) return;
-  const headroom = window.innerHeight - config.panelPosition.bottom - 76;
-  const height = Math.max(260, Math.min(720, headroom));
-  panelNode.style.maxHeight = height + "px";
+  const vw = Math.max(320, Number(window.innerWidth) || 0);
+  const vh = Math.max(240, Number(window.innerHeight) || 0);
+  const panelWidth = Math.min(384, vw - 24);
+  panelNode.style.maxHeight = Math.max(200, Math.min(720, vh - config.panelPosition.bottom - 80)) + "px";
+  panelNode.style.width = panelWidth + "px";
+  let shift = 0;
+  if (fabNode) {
+    try {
+      const fabRect = fabNode.getBoundingClientRect();
+      const hostRight = fabRect.right || vw - config.panelPosition.right;
+      if (hostRight - panelWidth < 12) shift = hostRight - (12 + panelWidth);
+      if (hostRight - shift > vw - 12) shift = hostRight - (vw - 12);
+    } catch (error) {
+      /* layout not available yet */
+    }
+  }
+  panelNode.style.right = shift + "px";
+}
+
+function verifyPosition() {
+  if (!fabNode) return false;
+  try {
+    const rect = fabNode.getBoundingClientRect();
+    const vw = Number(window.innerWidth) || 0;
+    const vh = Number(window.innerHeight) || 0;
+    const finite = [rect.left, rect.top, rect.width, rect.height].every((v) => Number.isFinite(v));
+    const inside = finite && rect.width >= 40 && rect.right > 0 && rect.bottom > 0 && rect.left < vw && rect.top < vh;
+    if (!inside) {
+      if (Log) Log.warn("ui", "position-anomaly", { rect: [rect.left, rect.top, rect.width, rect.height], vw, vh, pos: config.panelPosition });
+      config.panelPosition = { right: 16, bottom: 80 };
+      clampPosition();
+      styleHost();
+      layoutPanel();
+      return false;
+    }
+    return true;
+  } catch (error) {
+    if (Log) Log.warn("ui", "position-check-failed", error);
+    return false;
+  }
 }
 
 function setPanelOpen(open) {
@@ -3162,6 +3539,15 @@ function selectionText() {
   }
 }
 
+/** X diagnostics go to the shared ring buffer (exportable), not the console. */
+function xLog(stage, detail) {
+  if (!Log || stage === "tweetText:decision") {
+    if (Log && stage === "tweetText:decision") Log.info("x", "decision", detail);
+    return;
+  }
+  Log.info("x", stage, detail);
+}
+
 function handleGemini(event, deepTarget) {
   const link = Dom.findGeminiLink(deepTarget);
   if (!link) return false;
@@ -3184,50 +3570,36 @@ function handleGemini(event, deepTarget) {
   return true;
 }
 
-function handleTweetText(event, deepTarget) {
-  const textElement = Dom.closestDeep(deepTarget, '[data-testid="tweetText"]');
-  if (!textElement) return false;
+/**
+ * X/Twitter: tweet body, surrounding click area and the reply/comment control
+ * open the clicked tweet's permalink in a new foreground tab. Media, likes,
+ * retweets, bookmarks, share, inputs and regular anchors keep native/static
+ * behaviour.
+ */
+function handleXClick(event, deepTarget) {
+  const plan = Dom.classifyXClick(deepTarget, location.origin);
+  if (plan.action === "none" || plan.action === "anchor") return "continue";
+  if (plan.action === "media" || plan.action === "native") return "stop";
+  if (plan.action !== "reply" && plan.action !== "tweet") return "continue";
+  if (event.ctrlKey || event.shiftKey || event.altKey || event.metaKey) return "stop";
 
-  const innerLink = Dom.closestDeep(deepTarget, "a[href]");
-  if (innerLink && textElement.contains(innerLink)) return false;
-
-  const article =
-    textElement.closest('article[data-testid="tweet"]') ||
-    textElement.closest('[data-testid="cellInnerDiv"]');
-  if (!article) return false;
-
-  let statusHref = "";
-  article.querySelectorAll('a[href*="/status/"]').forEach((link) => {
-    if (statusHref) return;
-    const href = link.getAttribute("href") || "";
-    if (/\/analytics/.test(href)) return;
-    if (/\/(photo|video)\/\d+/.test(href)) return;
-    if (/\/status\/\d+/.test(href)) statusHref = href;
-  });
-
-  if (!statusHref) return false;
-
-  let targetHref;
-  try {
-    targetHref = new URL(statusHref, location.origin).href;
-  } catch (error) {
-    return false;
-  }
-
+  const selectedText = plan.action === "tweet" && plan.selectionScope ? Dom.selectedTextWithin(plan.selectionScope) : "";
   const decision = Policy.shouldIntercept({
     sourceHref: location.href,
-    targetHref: targetHref,
+    targetHref: plan.url,
     settings: config,
     mode: "x-tweet-text",
-    selectedText: selectionText()
+    selectedText: selectedText
   });
-  if (!decision.intercept) return false;
+  xLog("tweetText:decision", { target: plan.url, action: plan.action, selected: selectedText.length, intercept: decision.intercept, reason: decision.reason });
+  if (!decision.intercept || !decision.url) return "stop";
+  xLog("tweetText:opened", decision.url);
 
   event.preventDefault();
   event.stopPropagation();
   event.stopImmediatePropagation();
   openTab(decision.url);
-  return true;
+  return "stop";
 }
 
 function handleEvent(event) {
@@ -3242,13 +3614,18 @@ function handleEvent(event) {
   if (Policy.isGeminiHost(location.hostname) && handleGemini(event, deepTarget)) return;
 
   if (Policy.isXHost(location.hostname)) {
-    if (Dom.isXMediaClick(deepTarget)) return;
-    if (handleTweetText(event, deepTarget)) return;
+    if (handleXClick(event, deepTarget) === "stop") return;
   }
 
   const anchor = Dom.findAnchor(deepTarget, "a[href]");
-  if (!anchor) return;
-  if (Dom.ignoreReason(event, anchor)) return;
+  if (!anchor) {
+    if (Policy.isXHost(location.hostname)) xLog("click:no-anchor", deepTarget && deepTarget.tagName);
+    return;
+  }
+  if (Dom.ignoreReason(event, anchor)) {
+    if (Policy.isXHost(location.hostname)) xLog("click:ignored", Dom.ignoreReason(event, anchor));
+    return;
+  }
 
   const decision = Policy.shouldIntercept({
     sourceHref: location.href,
@@ -3258,6 +3635,14 @@ function handleEvent(event) {
     anchor: Policy.isGoogleHost(location.hostname) ? Dom.googleAnchorHints(anchor) : null,
     selectedText: selectionText()
   });
+
+  if (Policy.isXHost(location.hostname)) {
+    xLog("link:decision", {
+      target: anchor.href,
+      intercept: decision.intercept,
+      reason: decision.reason
+    });
+  }
 
   if (!decision.intercept || !decision.url) return;
 
@@ -3343,77 +3728,152 @@ function buildStyleText() {
   return [OTP_MD3_CSS, OTP_ABOUT_CSS, OTP_APP_CSS, OTP_PANEL_CSS].join("\n");
 }
 
-function createUI() {
-  host = document.createElement("div");
-  host.id = "opentabpilot-host";
-  host.style.cssText = "position:fixed;z-index:2147483647;pointer-events:auto;";
-  applyPosition();
-
-  let root = host;
-  try {
-    shadow = host.attachShadow({ mode: "open" });
-    root = shadow;
-  } catch (error) {
-    shadow = null;
-  }
-
-  const style = document.createElement("style");
-  style.textContent = buildStyleText();
-  if (shadow) root.appendChild(style);
-  else (document.head || document.documentElement).appendChild(style);
-
-  fabNode = document.createElement("button");
-  fabNode.type = "button";
-  fabNode.className = "otp-fab otp";
-  fabNode.innerHTML = OTP_LOGO_SVG;
-  const dot = document.createElement("span");
-  dot.className = "otp-fab-dot";
-  fabNode.appendChild(dot);
-  root.appendChild(fabNode);
-
-  panelNode = document.createElement("section");
-  panelNode.className = "otp-panel otp";
-  panelNode.setAttribute("role", "dialog");
-  root.appendChild(panelNode);
-
-  (document.documentElement || document.body).appendChild(host);
-
-  app = AppAPI.create({
-    container: panelNode,
-    overlayContainer: shadow || host,
-    platform: "userscript",
-    chromeStyle: "panel",
-    meta: OTP_META,
-    i18n: OTP_I18N,
-    config: config,
-    currentHost: ConfigAPI.normalizeHost(location.hostname),
-    systemLanguage: navigator.language,
-    logoMarkup: OTP_LOGO_SVG,
-    sourcesOpenDefault: false,
-    capabilities: {
-      cloudSync: false,
-      browserTheme: "hidden",
-      fetchTitle: true,
-      hasPanelClose: true
-    },
-    hooks: {
-      persist: saveConfig,
-      applyTheme: applyThemeToHost,
-      exportList: exportTextFile,
-      importList: pickJsonFile,
-      fetchSiteName: fetchSiteName,
-      onClose: () => setPanelOpen(false)
+function scheduleRepair(reason) {
+  if (repairTimer) return;
+  repairTimer = window.setTimeout(() => {
+    repairTimer = 0;
+    try {
+      if (buildingUI) return;
+      const missingHost = !host || !host.isConnected;
+      const missingInner = shadow && (!shadow.querySelector(".otp-fab") || !shadow.querySelector(".otp-panel"));
+      if (!missingHost && !missingInner) return;
+      if (Log) Log.warn("ui", missingHost ? "host-missing-rebuild" : "inner-missing-rebuild", reason);
+      createUI();
+    } catch (error) {
+      if (Log) Log.error("ui", "rebuild-failed", error);
     }
-  });
+  }, 80);
+}
 
-  installDrag();
-  layoutPanel();
-  updateFabState();
+function observeUI() {
+  if (uiObserver || !document.documentElement || typeof MutationObserver !== "function") return;
+  try {
+    uiObserver = new MutationObserver(() => {
+      if (buildingUI) return;
+      if (!host || !host.isConnected) scheduleRepair("host-removed");
+      else if (shadow && (!shadow.querySelector(".otp-fab") || !shadow.querySelector(".otp-panel"))) scheduleRepair("inner-removed");
+    });
+    uiObserver.observe(document.documentElement, { childList: true });
+  } catch (error) {
+    uiObserver = null;
+    if (Log) Log.warn("ui", "observer-failed", error);
+  }
+}
 
-  window.addEventListener("resize", () => {
+function createUI() {
+  if (buildingUI) return false;
+  buildingUI = true;
+  try {
+    if (uiObserver) {
+      uiObserver.disconnect();
+      uiObserver = null;
+    }
+    const stale = document.getElementById("opentabpilot-host");
+    if (stale) stale.remove();
+    host = null;
+    shadow = null;
+    fabNode = null;
+    panelNode = null;
+    panelOpen = false;
+
+    try {
+      host = document.createElement(HOST_TAG);
+      host.id = "opentabpilot-host";
+    } catch (error) {
+      if (Log) Log.error("ui", "host-create-failed", error);
+      throw error;
+    }
     clampPosition();
-    applyPosition();
-  });
+    styleHost();
+
+    let root = host;
+    try {
+      shadow = host.attachShadow({ mode: "open" });
+      root = shadow;
+    } catch (error) {
+      shadow = null;
+      if (Log) Log.warn("ui", "shadow-unavailable", error);
+    }
+
+    const style = document.createElement("style");
+    style.textContent = buildStyleText();
+    if (shadow) root.appendChild(style);
+    else (document.head || document.documentElement).appendChild(style);
+
+    try {
+      fabNode = document.createElement("button");
+      fabNode.type = "button";
+      fabNode.className = "otp-fab otp";
+      Dom.setMarkup(fabNode, OTP_LOGO_SVG);
+      if (!fabNode.firstElementChild) throw new Error("logo markup missing");
+      const dot = document.createElement("span");
+      dot.className = "otp-fab-dot";
+      fabNode.appendChild(dot);
+      root.appendChild(fabNode);
+    } catch (error) {
+      if (Log) Log.error("ui", "fab-create-failed", error);
+      throw error;
+    }
+
+    try {
+      panelNode = document.createElement("section");
+      panelNode.className = "otp-panel otp";
+      panelNode.setAttribute("role", "dialog");
+      root.appendChild(panelNode);
+    } catch (error) {
+      if (Log) Log.error("ui", "panel-create-failed", error);
+      throw error;
+    }
+
+    const mountTarget = document.documentElement || document.body;
+    if (!mountTarget) {
+      if (Log) Log.error("ui", "host-mount-failed", "document not ready");
+      throw new Error("document not ready");
+    }
+    mountTarget.appendChild(host);
+    if (!host.isConnected) {
+      if (Log) Log.error("ui", "host-mount-failed", "host not connected");
+      throw new Error("host not connected");
+    }
+
+    app = AppAPI.create({
+      container: panelNode,
+      overlayContainer: shadow || host,
+      platform: "userscript",
+      chromeStyle: "panel",
+      meta: OTP_META,
+      i18n: OTP_I18N,
+      config: config,
+      currentHost: ConfigAPI.normalizeHost(location.hostname),
+      systemLanguage: navigator.language,
+      logoMarkup: OTP_LOGO_SVG,
+      sourcesOpenDefault: false,
+      capabilities: {
+        cloudSync: false,
+        fetchTitle: true,
+        hasPanelClose: true
+      },
+      hooks: {
+        persist: saveConfig,
+        applyTheme: applyThemeToHost,
+        exportList: exportTextFile,
+        exportLogs: exportTextFile,
+        importList: pickJsonFile,
+        fetchSiteName: fetchSiteName,
+        onClose: () => setPanelOpen(false)
+      }
+    });
+
+    installDrag();
+    layoutPanel();
+    updateFabState();
+    verifyPosition();
+    observeUI();
+    if (Log) Log.info("ui", "ready", { anchor: HOST_TAG, right: config.panelPosition.right, bottom: config.panelPosition.bottom });
+    return true;
+  } finally {
+    buildingUI = false;
+  }
 }
 
 /* -------------------------------------------------------------------- menus */
@@ -3478,9 +3938,21 @@ function boot() {
       createUI();
       registerMenus();
     } catch (error) {
-      console.error("[OpenTabPilot] UI failed to initialise", error);
+      if (Log) Log.error("ui", "init-failed", error);
+      else console.error("[OpenTabPilot] UI failed to initialise", error);
     }
   };
+
+  window.addEventListener("resize", () => {
+    try {
+      clampPosition();
+      applyPosition();
+      layoutPanel();
+      verifyPosition();
+    } catch (error) {
+      if (Log) Log.warn("ui", "resize-handle-failed", error);
+    }
+  });
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", startUI, { once: true });

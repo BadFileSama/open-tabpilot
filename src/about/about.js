@@ -23,6 +23,25 @@
     external: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-8.5 8.5M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg>'
   };
 
+  /**
+   * Trusted Types safe: parse markup with DOMParser and adopt the node with
+   * importNode instead of assigning innerHTML (YouTube and other Google
+   * properties enforce TrustedHTML and would throw on string assignment).
+   */
+  function setMarkup(node, markup) {
+    if (!node) return;
+    const text = String(markup === undefined || markup === null ? "" : markup).trim();
+    if (!text) return;
+    try {
+      const doc = new DOMParser().parseFromString(text, "text/html");
+      const source = doc.body && doc.body.firstElementChild;
+      if (!source) return;
+      node.replaceChildren(document.importNode(source, true));
+    } catch (error) {
+      /* never throw on Trusted Types pages */
+    }
+  }
+
   function el(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -78,7 +97,7 @@
     const hero = el("header", "otp-about-hero");
 
     const logo = el("div", "otp-about-logo");
-    logo.innerHTML = options.logoMarkup || "";
+    setMarkup(logo, options.logoMarkup || "");
     logo.setAttribute("aria-hidden", "true");
 
     const brand = el("div", "otp-about-brand");
@@ -106,7 +125,7 @@
     repoLink.title = t("about.openRepo");
     repoLink.appendChild(el("span", null, meta.repo.replace(/^https?:\/\//, "")));
     const repoIcon = el("span", "otp-about-link-icon");
-    repoIcon.innerHTML = ICONS.external;
+    setMarkup(repoIcon, ICONS.external);
     repoLink.appendChild(repoIcon);
 
     project.appendChild(infoRow("about.project.name", meta.name, t));

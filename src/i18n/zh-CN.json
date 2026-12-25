@@ -73,13 +73,11 @@
   "settings.custom.primary": "主色",
   "settings.custom.secondary": "辅助色",
   "settings.custom.tertiary": "第三色",
+  "settings.custom.quaternary": "强调色",
   "settings.custom.hexAria": "{label}的 HEX 颜色值",
   "settings.custom.pickerAria": "选择{label}",
   "settings.custom.invalid": "请输入有效的 HEX 颜色，例如 #526B83",
   "settings.custom.reset": "恢复此配色的默认值",
-  "settings.follow.title": "跟随 Chrome 浏览器颜色",
-  "settings.follow.hint": "使用浏览器当前主题的颜色作为主体色",
-  "settings.follow.hintUnsupported": "当前浏览器未向扩展开放主题颜色接口，无法读取，此项不可用",
   "settings.language.title": "语言",
   "settings.language.label": "显示语言",
   "settings.language.system": "跟随系统",
@@ -181,5 +179,10 @@
   "about.license.none": "未指定（待补充）",
   "about.license.depsNone": "无第三方运行时依赖",
   "about.licenseNote": "仓库尚未添加 LICENSE 文件，因此许可证状态如实标注为待补充。",
-  "about.openRepo": "打开 GitHub 仓库"
+  "about.openRepo": "打开 GitHub 仓库",
+  "settings.logs.title": "运行日志",
+  "settings.logs.hint": "导出最近的操作与诊断记录，便于排查问题",
+  "settings.logs.button": "导出日志",
+  "settings.logs.done": "已导出 {count} 条日志",
+  "settings.logs.failed": "日志导出失败"
 }

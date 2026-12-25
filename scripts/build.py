@@ -107,7 +107,7 @@ def build_extension(meta: dict, table: dict) -> Path:
     for name in ("manifest.json", "background.js", "content.js", "main-world.js", "popup.html", "popup.js"):
         shutil.copyfile(browser_src / name, EXT_OUT / name)
 
-    for name in ("policy.js", "config.js", "dom.js", "theme.js", "transfer.js", "sync.js"):
+    for name in ("policy.js", "config.js", "dom.js", "theme.js", "log.js", "transfer.js", "sync.js"):
         shutil.copyfile(SRC / "core" / name, EXT_OUT / "core" / name)
 
     shutil.copyfile(SRC / "about" / "about.js", EXT_OUT / "about.js")
@@ -168,6 +168,7 @@ def build_extension(meta: dict, table: dict) -> Path:
         "core/config.js",
         "core/dom.js",
         "core/theme.js",
+        "core/log.js",
         "core/transfer.js",
         "core/sync.js",
         "assets/logo.svg",
@@ -178,8 +179,20 @@ def build_extension(meta: dict, table: dict) -> Path:
     return EXT_OUT
 
 
-def build_userscript(meta: dict, table: dict) -> Path:
-    info = meta["platforms"]["userscript"]
+def build_userscript(
+    meta: dict,
+    table: dict,
+    *,
+    channel: str = "stable",
+    version: str | None = None,
+    build_id: str | None = None,
+    target_name: str = "opentabpilot.user.js",
+) -> Path:
+    info = dict(meta["platforms"]["userscript"])
+    if version:
+        info["version"] = version
+    if build_id:
+        info["build"] = build_id
     logo_svg = read(LOGO)
     icon_data = "data:image/svg+xml;base64," + base64.b64encode(logo_svg.encode("utf-8")).decode("ascii")
 
@@ -219,6 +232,7 @@ def build_userscript(meta: dict, table: dict) -> Path:
             read(SRC / "core" / "config.js"),
             read(SRC / "core" / "dom.js"),
             read(SRC / "core" / "theme.js"),
+            read(SRC / "core" / "log.js"),
             read(SRC / "core" / "transfer.js"),
             read(SRC / "about" / "about.js"),
             read(SRC / "ui" / "app.js"),
@@ -231,6 +245,7 @@ def build_userscript(meta: dict, table: dict) -> Path:
         "/*__OTP_I18N__*/": json.dumps(table, ensure_ascii=False),
         "/*__OTP_META__*/": json.dumps(meta, ensure_ascii=False),
         "/*__OTP_LOGO_SVG__*/": json.dumps(logo_svg, ensure_ascii=False),
+        "/*__OTP_CHANNEL__*/": json.dumps(channel),
         "/*__OTP_MD3_CSS__*/": json.dumps(read(SRC / "design" / "md3.css"), ensure_ascii=False),
         "/*__OTP_ABOUT_CSS__*/": json.dumps(read(SRC / "design" / "about.css"), ensure_ascii=False),
         "/*__OTP_APP_CSS__*/": json.dumps(read(SRC / "design" / "app.css"), ensure_ascii=False),
@@ -244,7 +259,7 @@ def build_userscript(meta: dict, table: dict) -> Path:
             fail(f"userscript template is missing the {marker} marker")
         bundle = bundle.replace(marker, value)
 
-    target = DIST / "opentabpilot.user.js"
+    target = DIST / target_name
     target.write_text(bundle, encoding="utf-8", newline="\n")
     return target
 
@@ -278,6 +293,7 @@ def package_extension(meta: dict) -> Path:
 
 
 def main() -> int:
+    beta_userscript = "--beta-userscript" in sys.argv[1:]
     print(f"OpenTabPilot build · {ROOT}")
     DIST.mkdir(exist_ok=True)
 
@@ -288,6 +304,24 @@ def main() -> int:
     print(f"  i18n OK ({len(LOCALES)} locales × {len(table['zh-CN'])} keys)")
 
     validate_branding()
+
+    if beta_userscript:
+        # Beta test bundle only: stable extension / userscript untouched.
+        us = meta["platforms"]["userscript"]
+        beta_version = f"{us['version']}-beta"
+        build_id = f"{beta_version}-{meta['buildDate'].replace('-', '')}"
+        target = build_userscript(
+            meta,
+            table,
+            channel="beta",
+            version=beta_version,
+            build_id=build_id,
+            target_name="opentabpilot-beta.user.js",
+        )
+        print(f"  beta userscript -> {target.relative_to(ROOT)}  ({target.stat().st_size} bytes)")
+        print(f"  version {beta_version} ({build_id}), channel beta, X diagnostics enabled")
+        return 0
+
     print(f"  branding OK (logo.svg + {len(ICON_SIZES)} derived icons)")
 
     build_extension(meta, table)
