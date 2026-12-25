@@ -765,13 +765,13 @@ window.OTP_META = {
   "dependencies": [],
   "platforms": {
     "browser": {
-      "version": "1.1.1",
-      "build": "1.1.1-20261226",
+      "version": "1.1.2",
+      "build": "1.1.2-20261226",
       "channel": "stable"
     },
     "userscript": {
-      "version": "1.1.1",
-      "build": "1.1.1-20261226",
+      "version": "1.1.2",
+      "build": "1.1.2-20261226",
       "channel": "stable"
     }
   },

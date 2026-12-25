@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.1.2 · 浏览器扩展 / 油猴脚本 — 2026-12-26
+
+完整修复版（1.1.2-20261226）。
+
+- 油猴脚本采用完整修复版成品（相对 1.1.1 增加：纯 createElementNS 的 setMarkup，完全避开 Trusted Types；X 链接从 analytics/photo/video/likes/retweets/quotes 子路径反推原推文；评论按钮按 reply/replies 多语言词与 like/repost/bookmark/share 排除表识别；引用贴文链接归属修正；X 手势守卫与右键/拖选保护；面板打开后保视口、popstate/visibilitychange 触发 UI 恢复检查、host 损坏检测与修复限流）。
+- 扩展构建与元数据同步到 1.1.2 / 1.1.2-20261226。
+- 其余继承 1.1.1：四色主题（强调色）、移除跟随浏览器颜色、日志导出。
+
+---
+
 ## v1.1.1 · 浏览器扩展 / 油猴脚本 — 2026-12-26
 
 X 贴文交互与 Google 全家桶悬浮 UI 缺陷修复。

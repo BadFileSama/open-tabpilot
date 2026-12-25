@@ -6,8 +6,8 @@
 [![油猴安装引导](docs/badges/install-guide.svg)](docs/install.md)
 [![安装浏览器扩展](docs/badges/install-extension.svg)](https://github.com/BadFileSama/open-tabpilot/releases/latest)
 
-- 浏览器扩展：`v1.1.1`（`1.1.1-20261226`，Chromium Manifest V3）
-- 油猴脚本：`v1.1.1`（`1.1.1-20261226`）
+- 浏览器扩展：`v1.1.2`（`1.1.2-20261226`，Chromium Manifest V3）
+- 油猴脚本：`v1.1.2`（`1.1.2-20261226`）
 - 业务基准：原油猴脚本 v2.7.2
 - 仓库：<https://github.com/BadFileSama/open-tabpilot>
 - 安装与常见问题：[docs/install.md](docs/install.md)
@@ -158,7 +158,7 @@ python scripts/make_icons.py --force   # 需要 Chromium，重渲染 PNG 图标
   "format": "opentabpilot.source-list",
   "version": 1,
   "exportedAt": "2026-12-19T00:00:00.000Z",
-  "app": { "name": "OpenTabPilot", "version": "1.1.0-20261219" },
+  "app": { "name": "OpenTabPilot", "version": "1.1.2-20261226" },
   "sources": [{ "domain": "github.com", "name": "GitHub", "auto": true, "url": "https://github.com" }]
 }
 ```
