@@ -333,8 +333,8 @@
 
 .otp .md-card {
   background: var(--md-surface-container);
-  border-radius: var(--md-radius-lg);
-  padding: 4px 16px;
+  border-radius: 24px;
+  padding: 4px 20px;
 }
 
 .otp .md-card-hero {
@@ -350,7 +350,7 @@
 
 .otp .md-section {
   padding: 0 16px;
-  margin-top: 20px;
+  margin-top: 28px;
 }
 
 .otp .md-section-head {
@@ -358,15 +358,15 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
+  padding: 0 4px;
 }
 
 .otp .md-section-head h2 {
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: 600;
-  letter-spacing: 0.1px;
-  color: var(--md-on-surface-variant);
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 700;
+  color: var(--md-on-surface);
 }
 
 .otp .md-divider {
@@ -385,8 +385,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  min-height: 56px;
-  padding: 8px 0;
+  min-height: 60px;
+  padding: 10px 0;
 }
 
 .otp .md-row-text {
@@ -396,9 +396,8 @@
 
 .otp .md-row-title {
   font-size: 15px;
-  line-height: 20px;
-  font-weight: 500;
-  letter-spacing: 0.1px;
+  line-height: 22px;
+  font-weight: 600;
   color: var(--md-on-surface);
 }
 
@@ -975,9 +974,9 @@
 .otp .otp-about-hero {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 16px;
-  border-radius: var(--md-radius-lg);
+  gap: 16px;
+  padding: 24px 20px;
+  border-radius: 28px;
   background: var(--md-primary-container);
   color: var(--md-on-primary-container);
 }
@@ -1041,28 +1040,19 @@
   text-transform: capitalize;
 }
 
-.otp .otp-about-intro {
-  margin: 14px 0 2px;
-  font-size: 13px;
-  line-height: 20px;
-  letter-spacing: 0.2px;
-  color: var(--md-on-surface-variant);
-}
-
 .otp .otp-about-section {
-  margin-top: 18px;
-  padding-top: 14px;
-  border-top: 1px solid var(--md-outline-variant);
+  margin-top: 12px;
+  padding: 18px 20px;
+  border-radius: 24px;
+  background: var(--md-surface-container);
 }
 
 .otp .otp-about-section-title {
   margin-bottom: 8px;
-  font-size: 12px;
-  line-height: 16px;
+  font-size: 18px;
+  line-height: 24px;
   font-weight: 700;
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
-  color: var(--md-primary);
+  color: var(--md-on-surface);
 }
 
 .otp .otp-about-row {
@@ -1166,16 +1156,6 @@
   background: var(--md-primary);
 }
 
-.otp .otp-about-note {
-  margin-top: 10px;
-  padding: 8px 10px;
-  border-radius: var(--md-radius-sm);
-  background: var(--md-surface-container-high);
-  font-size: 11px;
-  line-height: 16px;
-  letter-spacing: 0.2px;
-  color: var(--md-on-surface-variant);
-}
 
 
 /* ==========================================================================
@@ -1223,22 +1203,24 @@
 .otp .otp-topbar {
   flex: none;
   gap: 8px;
-  padding: 10px 10px 10px 12px;
+  padding: 12px 12px 8px 20px;
+  background: transparent;
+  border-bottom: 0;
 }
 
 .otp .otp-topbar-brand {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
   flex: 1 1 auto;
   min-width: 0;
 }
 
 .otp .otp-topbar-logo {
   flex: none;
-  width: 26px;
-  height: 26px;
-  border-radius: 8px;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
   overflow: hidden;
 }
 
@@ -1249,139 +1231,143 @@
   height: 100%;
 }
 
-.otp .otp-topbar-name {
-  font-size: 15px;
-  line-height: 20px;
-  font-weight: 600;
-  letter-spacing: 0.1px;
+.otp .otp-topbar-name,
+.otp .otp-topbar .md-top-app-bar-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 700;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.otp .otp-topbar .md-status {
-  flex: none;
-}
-
-.otp .otp-topbar .md-top-app-bar-title {
-  flex: 1 1 auto;
-  font-size: 18px;
-  line-height: 24px;
-  font-weight: 600;
-}
-
-/* ------------------------------------------------------------------- hero */
+/* ------------------------------------------------- hero: the master switch */
 
 .otp .otp-hero {
-  margin: 14px 16px 0;
-  padding: 18px 16px 16px;
-  border-radius: var(--md-radius-xl);
-  background: var(--md-primary-container);
-  color: var(--md-on-primary-container);
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  text-align: center;
+  gap: 14px;
+  margin: 8px 16px 0;
+  padding: 20px 16px 16px;
+  border-radius: 32px;
+  background: var(--md-surface-container-highest);
+  color: var(--md-on-surface);
+  cursor: pointer;
+  user-select: none;
+  transition: background var(--md-dur) var(--md-ease), color var(--md-dur) var(--md-ease);
 }
 
-.otp .otp-hero-kicker {
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 600;
-  letter-spacing: 0.6px;
-  opacity: 0.78;
+.otp .otp-hero-on {
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
 }
 
 .otp .otp-hero-state {
-  font-size: 27px;
-  line-height: 34px;
-  font-weight: 700;
-  letter-spacing: 0.2px;
+  font-size: 40px;
+  line-height: 48px;
+  font-weight: 800;
+  letter-spacing: 1px;
 }
 
-.otp .otp-hero-hint {
-  font-size: 12px;
-  line-height: 16px;
-  letter-spacing: 0.2px;
-  opacity: 0.78;
-}
-
-/* large MD3-style switch used as the primary control */
-
-.otp .otp-switch-xl {
-  position: relative;
-  display: inline-flex;
-  width: 88px;
-  height: 48px;
-  margin: 10px 0 6px;
-  cursor: pointer;
-  flex: none;
-}
-
-.otp .otp-switch-xl input {
+.otp .otp-hero-input {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
+  width: 1px;
+  height: 1px;
   opacity: 0;
-  cursor: pointer;
 }
 
+/* thin pill track with an oversized white thumb that overhangs both ends */
 .otp .otp-switch-xl-track {
-  position: absolute;
-  inset: 0;
+  position: relative;
+  display: block;
+  flex: none;
+  width: 192px;
+  height: 72px;
+  margin: 22px 0;
   border-radius: var(--md-radius-full);
-  border: 2px solid color-mix(in srgb, var(--md-on-primary-container) 26%, transparent);
-  background: color-mix(in srgb, var(--md-on-primary-container) 10%, transparent);
-  transition: background var(--md-dur) var(--md-ease), border-color var(--md-dur) var(--md-ease);
+  background: var(--md-outline);
+  transition: background var(--md-dur) var(--md-ease);
 }
 
 .otp .otp-switch-xl-thumb {
   position: absolute;
-  top: 50%;
-  left: 8px;
-  width: 28px;
-  height: 28px;
+  top: -22px;
+  left: -22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 116px;
+  height: 116px;
   border-radius: var(--md-radius-full);
-  background: color-mix(in srgb, var(--md-on-primary-container) 46%, transparent);
-  transform: translateY(-50%);
-  transition: left var(--md-dur) var(--md-ease), width var(--md-dur) var(--md-ease),
-    height var(--md-dur) var(--md-ease), background var(--md-dur) var(--md-ease);
+  background: #ffffff;
+  color: #6b7076;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28), 0 2px 5px rgba(0, 0, 0, 0.18);
+  transition: transform var(--md-dur) var(--md-ease);
 }
 
-.otp .otp-switch-xl input:checked ~ .otp-switch-xl-track {
-  background: var(--md-primary);
-  border-color: var(--md-primary);
+.otp .otp-switch-xl-icon {
+  width: 60px;
+  height: 60px;
 }
 
-.otp .otp-switch-xl input:checked ~ .otp-switch-xl-track .otp-switch-xl-thumb {
-  left: 45px;
-  width: 36px;
-  height: 36px;
-  background: var(--md-on-primary);
+.otp .otp-switch-xl-icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.otp .otp-switch-xl input:focus-visible ~ .otp-switch-xl-track {
-  outline: 2px solid var(--md-primary);
-  outline-offset: 3px;
+.otp .otp-switch-xl-icon.is-check,
+.otp .otp-hero-input:checked ~ .otp-switch-xl-track .is-close {
+  display: none;
+}
+
+.otp .otp-hero-input:checked ~ .otp-switch-xl-track .is-check {
+  display: block;
+}
+
+.otp .otp-hero-input:checked ~ .otp-switch-xl-track {
+  background: var(--md-switch);
+}
+
+.otp .otp-hero-input:checked ~ .otp-switch-xl-track .otp-switch-xl-thumb {
+  transform: translateX(120px);
+  color: var(--md-switch);
+}
+
+.otp .otp-hero-input:focus-visible ~ .otp-switch-xl-track {
+  outline: 3px solid var(--md-primary);
+  outline-offset: 28px;
 }
 
 /* ------------------------------------------------------------ source list */
 
 .otp .otp-sources {
-  margin-top: 14px;
+  margin-top: 16px;
+  padding-bottom: 12px;
+}
+
+.otp .otp-source-card {
+  padding: 8px 12px;
 }
 
 .otp .otp-source-head {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   width: 100%;
-  padding: 10px 6px;
+  min-height: 52px;
+  padding: 0 8px;
   border: 0;
-  border-radius: var(--md-radius-md);
+  border-radius: var(--md-radius-lg);
   background: transparent;
   color: var(--md-on-surface);
   font: inherit;
@@ -1400,10 +1386,9 @@
 }
 
 .otp .otp-source-title {
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: 600;
-  letter-spacing: 0.1px;
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 700;
   white-space: nowrap;
 }
 
@@ -1430,14 +1415,6 @@
 
 .otp .otp-source-spacer {
   flex: 1 1 auto;
-}
-
-.otp .otp-source-summary {
-  font-size: 12px;
-  line-height: 16px;
-  letter-spacing: 0.2px;
-  color: var(--md-on-surface-variant);
-  white-space: nowrap;
 }
 
 .otp .otp-chevron {
@@ -1471,81 +1448,80 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  margin-top: 6px;
+  padding: 6px 0 4px;
 }
 
-/* current page bar (add / remove current page, always above the list) */
+/* manual add by URL / domain */
+
+.otp .otp-add-form {
+  display: flex;
+  gap: 8px;
+}
+
+.otp .otp-add-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--md-outline);
+  border-radius: var(--md-radius-lg);
+  background: var(--md-surface-container-lowest);
+  color: var(--md-on-surface);
+  font-size: 14px;
+  outline: none;
+}
+
+.otp .otp-add-input::placeholder {
+  color: var(--md-on-surface-variant);
+}
+
+.otp .otp-add-input:focus {
+  border-color: var(--md-primary);
+  box-shadow: inset 0 0 0 1px var(--md-primary);
+}
+
+.otp .otp-add-form .md-button {
+  flex: none;
+  min-height: 48px;
+  border-radius: var(--md-radius-lg);
+}
+
+/* current page: one card, one action */
 
 .otp .otp-current-bar {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 10px 12px 12px;
-  border-radius: var(--md-radius-md);
-  background: var(--md-surface-container);
+  align-items: center;
+  gap: 12px;
+  padding: 12px 12px 12px 16px;
+  border-radius: var(--md-radius-lg);
+  background: var(--md-surface-container-highest);
+}
+
+.otp .otp-current-bar.is-listed {
+  background: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
 }
 
 .otp .otp-current-info {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  flex: 1 1 auto;
+  flex-direction: column;
   min-width: 0;
 }
 
 .otp .otp-current-label {
-  flex: none;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 16px;
-  font-weight: 600;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
-  color: var(--md-on-surface-variant);
+  opacity: 0.8;
 }
 
 .otp .otp-current-domain {
-  min-width: 0;
-  font-size: 13px;
-  line-height: 18px;
-  font-weight: 600;
-  letter-spacing: 0.1px;
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 700;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.otp .otp-chip {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 20px;
-  padding: 0 8px;
-  border-radius: var(--md-radius-full);
-  font-size: 11px;
-  line-height: 1;
-  font-weight: 600;
-  letter-spacing: 0.2px;
-  white-space: nowrap;
-}
-
-.otp .otp-chip.is-listed {
-  background: var(--md-primary-container);
-  color: var(--md-on-primary-container);
-}
-
-.otp .otp-chip.is-new {
-  background: var(--md-surface-container-highest);
-  color: var(--md-on-surface-variant);
-}
-
-.otp .otp-current-actions {
-  display: flex;
-  gap: 8px;
-}
-
-.otp .otp-current-actions .md-button {
-  flex: 1 1 0;
-  min-width: 0;
 }
 
 .otp .otp-btn-sm {
@@ -1683,27 +1659,11 @@
   padding: 16px 10px;
 }
 
-/* ----------------------------------------------------------------- footer */
-
-.otp .otp-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 16px 20px 12px;
-  font-size: 11px;
-  line-height: 16px;
-  letter-spacing: 0.3px;
-  color: var(--md-on-surface-variant);
-}
-
-.otp .otp-footer-link {
-  min-height: 30px;
-  padding: 0 10px;
-  font-size: 12px;
-}
-
 /* --------------------------------------------------------------- settings */
+
+.otp .md-section > .md-card + .md-card {
+  margin-top: 8px;
+}
 
 .otp .otp-select-wide {
   width: 164px;
@@ -1717,7 +1677,6 @@
 
 .otp .otp-palette-card-wrap {
   padding: 14px 14px 14px;
-  margin-top: 10px;
 }
 
 .otp .otp-palette-block {
@@ -1826,7 +1785,7 @@
 
 .otp .otp-color-label {
   flex: none;
-  width: 56px;
+  width: 84px;
   font-size: 12.5px;
   line-height: 18px;
   font-weight: 500;
@@ -1928,14 +1887,6 @@
   overflow-wrap: anywhere;
 }
 
-.otp .otp-note {
-  padding: 0 0 10px;
-  font-size: 11.5px;
-  line-height: 16px;
-  letter-spacing: 0.2px;
-  color: var(--md-on-surface-variant);
-}
-
 /* about entry (settings) */
 
 .otp .otp-about-entry {
@@ -1943,9 +1894,9 @@
   align-items: center;
   gap: 12px;
   width: 100%;
-  padding: 12px;
+  padding: 16px 20px;
   border: 0;
-  border-radius: var(--md-radius-lg);
+  border-radius: 24px;
   background: var(--md-surface-container);
   color: var(--md-on-surface);
   font: inherit;
@@ -1973,6 +1924,11 @@
   height: 100%;
 }
 
+.otp .otp-about-entry .md-list-item-title {
+  font-size: 16px;
+  font-weight: 700;
+}
+
 .otp .md-list-item-body {
   display: flex;
   flex-direction: column;
@@ -1981,6 +1937,93 @@
 
 .otp .otp-dialog-danger {
   color: var(--md-error);
+}
+
+.otp .otp-about-scroll {
+  padding: 8px 16px 16px;
+}
+
+/* ------------------------------------- four palette colours, one per place
+   1 master switch · 2 search results · 3 paging · 4 source list */
+
+.otp .otp-tint-1,
+.otp .otp-about-hero {
+  --md-on-surface: var(--md-on-primary-container);
+  --md-on-surface-variant: var(--md-on-primary-container);
+}
+
+.otp .otp-tint-2,
+.otp .otp-about-section:nth-of-type(1) {
+  --md-primary: var(--md-secondary);
+  --md-on-primary: var(--md-on-secondary);
+  --md-on-surface: var(--md-on-secondary-container);
+  --md-on-surface-variant: var(--md-on-secondary-container);
+}
+
+.otp .otp-tint-3,
+.otp .otp-about-section:nth-of-type(2) {
+  --md-primary: var(--md-tertiary);
+  --md-on-primary: var(--md-on-tertiary);
+  --md-on-surface: var(--md-on-tertiary-container);
+  --md-on-surface-variant: var(--md-on-tertiary-container);
+}
+
+.otp .otp-tint-4,
+.otp .otp-about-section:nth-of-type(3) {
+  --md-primary: var(--md-quaternary);
+  --md-on-primary: var(--md-on-quaternary);
+  --md-on-surface: var(--md-on-quaternary-container);
+  --md-on-surface-variant: var(--md-on-quaternary-container);
+}
+
+.otp .md-card.otp-tint-1,
+.otp .otp-tint-1 {
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+}
+
+.otp .md-card.otp-tint-2,
+.otp .otp-about-section:nth-of-type(1) {
+  background: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+}
+
+.otp .md-card.otp-tint-3,
+.otp .otp-about-section:nth-of-type(2) {
+  background: var(--md-tertiary-container);
+  color: var(--md-on-tertiary-container);
+}
+
+.otp .md-card.otp-tint-4,
+.otp .otp-about-entry.otp-tint-4,
+.otp .otp-about-section:nth-of-type(3) {
+  background: var(--md-quaternary-container);
+  color: var(--md-on-quaternary-container);
+}
+
+.otp .md-section > .md-card.otp-tint-3 + .md-card {
+  margin-top: 10px;
+}
+
+.otp .otp-source-card .otp-count-badge,
+.otp .otp-source-card .md-button-tonal,
+.otp .otp-source-card .md-list-item-icon {
+  background: var(--md-quaternary);
+  color: var(--md-on-quaternary);
+}
+
+.otp .otp-source-card .otp-current-bar {
+  background: var(--md-surface-container-lowest);
+  color: var(--md-on-surface);
+}
+
+.otp .otp-tint-3 .md-button-tonal {
+  background: var(--md-tertiary);
+  color: var(--md-on-tertiary);
+}
+
+.otp .otp-tint-4 .otp-chevron {
+  color: inherit;
 }
 
 

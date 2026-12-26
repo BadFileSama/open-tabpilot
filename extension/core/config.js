@@ -43,7 +43,7 @@
 
   const DEFAULT_ACCENT = Object.freeze({
     preset: "default",
-    custom: Object.freeze({ primary: "#526B83", secondary: "#A9BCCE", tertiary: "#18232E", quaternary: "#B5654A" }),
+    custom: Object.freeze({ primary: "#1967D2", secondary: "#0F7B55", tertiary: "#8A46C8", quaternary: "#B35300" }),
   });
 
   const THEMES = ["system", "light", "dark"];

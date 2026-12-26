@@ -157,6 +157,7 @@
       aboutFrom: "main",
       sourcesOpen: host.sourcesOpenDefault === true,
       search: "",
+      draft: "",
       language: "en-US",
       cloud: { state: config.sync && config.sync.enabled ? "idle" : "off", reason: "" }
     };
@@ -168,6 +169,7 @@
     let dialogOpen = null;
     let currentHost = host.currentHost || "";
     let paletteRefs = null;
+    let renderedView = "";
 
     /* ------------------------------------------------------------- i18n */
 
@@ -336,7 +338,7 @@
       );
     }
 
-    async function addSource(rawDomain, customName) {
+    async function addSource(rawDomain, customName, typed) {
       const domain = Config.normalizeHost(rawDomain);
       if (!domain) {
         showToast(t("toast.invalid"));
@@ -348,6 +350,7 @@
       }
 
       config.whitelist = config.whitelist.concat([{ domain: domain, name: customName || domain, auto: !customName }]);
+      if (typed) state.draft = "";
       await persist("toast.added");
       if (hooks.onListChanged) hooks.onListChanged(config.whitelist);
       render();
@@ -429,15 +432,15 @@
 
       const body = el("div", "md-list-item-body");
       const title = el("div", "md-list-item-title otp-source-name", entry.name || entry.domain);
-      title.title = t("common.rename");
       title.addEventListener("click", () => startRename(item, entry));
 
       const custom = entry.name && entry.name !== entry.domain;
       const hint = entry.domain.startsWith("*.")
         ? t("main.sources.matchesWildcard")
         : t("main.sources.matchesSubdomains");
-      const subtitle = el("div", "md-list-item-subtitle", custom ? entry.domain + " · " + hint : hint);
-      body.append(title, subtitle);
+      title.title = t("common.rename") + " · " + hint;
+      body.appendChild(title);
+      if (custom) body.appendChild(el("div", "md-list-item-subtitle", entry.domain));
 
       const removeLabel = t("main.sources.removeAria", { domain: entry.domain });
       const remove = iconButton("trash", removeLabel, () => removeSource(entry.domain, false), "otp-source-remove");
@@ -470,27 +473,20 @@
       const bar = el("header", "md-top-app-bar otp-topbar");
 
       if (kind === "main") {
+        const brand = el("div", "otp-topbar-brand");
+        const logo = el("span", "otp-topbar-logo");
+        setMarkup(logo, host.logoMarkup || "");
+        logo.setAttribute("aria-hidden", "true");
+        brand.append(logo, el("h1", "otp-topbar-name", META.name || "OpenTabPilot"));
+        bar.appendChild(brand);
         bar.appendChild(
           iconButton("gear", t("nav.settings"), () => {
             state.view = "settings";
             render();
           }, "otp-topbar-gear")
         );
-
-        const brand = el("div", "otp-topbar-brand");
-        const logo = el("span", "otp-topbar-logo");
-        setMarkup(logo, host.logoMarkup || "");
-        logo.setAttribute("aria-hidden", "true");
-        brand.append(logo, el("span", "otp-topbar-name", META.name || "OpenTabPilot"));
-        bar.appendChild(brand);
-
         if (host.chromeStyle === "panel" && capabilities.hasPanelClose) {
           bar.appendChild(iconButton("close", t("common.close"), () => hooks.onClose && hooks.onClose()));
-        } else {
-          const status = el("span", "md-status" + (config.enabled ? " is-on" : ""));
-          status.appendChild(el("span", "md-status-dot"));
-          status.appendChild(el("span", null, config.enabled ? t("status.on") : t("status.off")));
-          bar.appendChild(status);
         }
         return bar;
       }
@@ -511,39 +507,42 @@
     }
 
     function buildHero() {
-      const hero = el("section", "otp-hero otp-hero-" + (config.enabled ? "on" : "off"));
+      const on = config.enabled !== false;
+      const hero = el("label", "otp-hero otp-hero-" + (on ? "on" : "off"));
 
-      hero.appendChild(el("span", "otp-hero-kicker", t("main.global.kicker")));
-      hero.appendChild(el("div", "otp-hero-state", config.enabled ? t("main.global.on") : t("main.global.off")));
-
-      const label = el("label", "otp-switch-xl");
-      label.setAttribute("aria-label", t("main.global.switchAria"));
       const input = document.createElement("input");
       input.type = "checkbox";
       input.id = "otpEnabled";
-      input.checked = config.enabled !== false;
+      input.className = "otp-hero-input";
+      input.checked = on;
+      input.setAttribute("aria-label", t("main.global.switchAria"));
       input.addEventListener("change", async () => {
         config.enabled = input.checked;
         await persist(config.enabled ? "toast.enabled" : "toast.disabled");
         render();
       });
       const track = el("span", "otp-switch-xl-track");
-      track.appendChild(el("span", "otp-switch-xl-thumb"));
-      label.append(input, track);
+      const thumb = el("span", "otp-switch-xl-thumb");
+      ["check", "close"].forEach((name) => {
+        const icon = el("span", "otp-switch-xl-icon is-" + name);
+        setMarkup(icon, ICONS[name]);
+        thumb.appendChild(icon);
+      });
+      track.appendChild(thumb);
 
-      hero.append(label, el("p", "otp-hero-hint", config.enabled ? t("main.global.hintOn") : t("main.global.hintOff")));
+      hero.append(el("span", "otp-hero-state", on ? t("main.global.on") : t("main.global.off")), input, track);
       return hero;
     }
 
     function buildBehaviorSection() {
       const section = el("section", "md-section");
-      section.appendChild(sectionHead("main.behavior.title", "main.behavior.kicker", t));
+      section.appendChild(sectionHead("main.behavior.title", null, t));
 
-      const card = el("div", "md-card");
+      const card = el("div", "md-card otp-tint-2");
       card.appendChild(
         row(
           t("main.behavior.google.title"),
-          t("main.behavior.google.hint"),
+          "",
           switchControl({
             ariaLabel: t("main.behavior.google.aria"),
             checked: config.googleEnabled !== false,
@@ -555,11 +554,11 @@
           })
         )
       );
-      card.appendChild(el("hr", "md-divider"));
-      card.appendChild(
+      const pagingCard = el("div", "md-card otp-tint-3");
+      pagingCard.appendChild(
         row(
           t("main.behavior.paging.title"),
-          t("main.behavior.paging.hint"),
+          "",
           switchControl({
             ariaLabel: t("main.behavior.paging.aria"),
             checked: config.googlePagingNewTab === true,
@@ -572,12 +571,14 @@
           })
         )
       );
-      section.appendChild(card);
+      section.append(card, pagingCard);
       return section;
     }
 
     function buildSourcesSection() {
       const section = el("section", "md-section otp-sources");
+      const card = el("div", "md-card otp-source-card otp-tint-4");
+      section.appendChild(card);
 
       const head = el("button", "otp-source-head");
       head.type = "button";
@@ -590,7 +591,6 @@
 
       const spacer = el("span", "otp-source-spacer");
       head.appendChild(spacer);
-      head.appendChild(el("span", "otp-source-summary", t("main.sources.count", { count: config.whitelist.length })));
       const chevron = el("span", "otp-chevron" + (state.sourcesOpen ? " is-open" : ""));
       setMarkup(chevron, ICONS.chevron);
       head.appendChild(chevron);
@@ -598,41 +598,68 @@
       head.addEventListener("click", () => {
         state.sourcesOpen = !state.sourcesOpen;
         render();
+        // the list is the last section: reveal it instead of opening below the fold
+        const scroller = container.querySelector(".otp-scroll");
+        if (state.sourcesOpen && scroller) scroller.scrollTop = scroller.scrollHeight;
       });
-      section.appendChild(head);
+      card.appendChild(head);
 
       if (!state.sourcesOpen) return section;
 
       const body = el("div", "otp-source-body");
       body.id = "otpSourceBody";
 
-      const hostName = currentHost;
-      const listed = matchingEntry(hostName);
-      const bar = el("div", "otp-current-bar");
-
-      const info = el("div", "otp-current-info");
-      info.appendChild(el("span", "otp-current-label", t("main.sources.currentLabel")));
-      info.appendChild(el("span", "otp-current-domain", hostName || t("common.none")));
-      const chip = el("span", "otp-chip " + (listed ? "is-listed" : "is-new"), listed ? t("main.sources.alreadyListed") : t("main.sources.notListed"));
-      info.appendChild(chip);
-      bar.appendChild(info);
-
-      const actions = el("div", "otp-current-actions");
-      const addButton = el("button", "md-button md-button-tonal otp-btn-sm", t("main.sources.addCurrent"));
-      addButton.type = "button";
-      addButton.disabled = !hostName || Boolean(listed);
-      addButton.addEventListener("click", () => addSource(hostName, null));
-
-      const removeButton = el("button", "md-button md-button-danger otp-btn-sm", t("main.sources.removeCurrent"));
-      removeButton.type = "button";
-      removeButton.disabled = !listed;
-      removeButton.addEventListener("click", () => {
-        if (listed) removeSource(listed.domain, true);
+      const form = el("form", "otp-add-form");
+      form.noValidate = true;
+      const field = document.createElement("input");
+      field.type = "text";
+      field.inputMode = "url";
+      field.className = "otp-add-input";
+      field.dataset.otpFocus = "add";
+      field.placeholder = t("main.sources.addPlaceholder");
+      field.setAttribute("aria-label", t("main.sources.addAria"));
+      field.autocomplete = "off";
+      field.spellcheck = false;
+      field.value = state.draft;
+      field.addEventListener("input", () => {
+        state.draft = field.value;
       });
+      const submit = el("button", "md-button md-button-filled", t("common.add"));
+      submit.type = "submit";
+      form.append(field, submit);
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        addSource(field.value, null, true);
+      });
+      body.appendChild(form);
 
-      actions.append(addButton, removeButton);
-      bar.appendChild(actions);
-      body.appendChild(bar);
+      const hostName = currentHost;
+      if (hostName) {
+        const listed = matchingEntry(hostName);
+        const bar = el("div", "otp-current-bar" + (listed ? " is-listed" : ""));
+
+        const info = el("div", "otp-current-info");
+        info.appendChild(el("span", "otp-current-label", t("main.sources.currentLabel")));
+        info.appendChild(el("span", "otp-current-domain", hostName));
+        bar.appendChild(info);
+
+        const action = el(
+          "button",
+          "md-button " + (listed ? "md-button-danger" : "md-button-tonal"),
+          listed ? t("common.remove") : t("common.add")
+        );
+        action.type = "button";
+        action.setAttribute(
+          "aria-label",
+          listed ? t("main.sources.removeCurrent") : t("main.sources.addCurrent")
+        );
+        action.addEventListener("click", () => {
+          if (listed) removeSource(listed.domain, true);
+          else addSource(hostName, null);
+        });
+        bar.appendChild(action);
+        body.appendChild(bar);
+      }
 
       const search = el("label", "otp-search");
       const icon = el("span", "otp-search-icon");
@@ -656,31 +683,15 @@
       });
       body.appendChild(list);
 
-      section.appendChild(body);
+      card.appendChild(body);
       return section;
-    }
-
-    function buildFooter() {
-      const footer = el("footer", "otp-footer");
-      const build = META.platforms && META.platforms[PLATFORM] ? META.platforms[PLATFORM].build : "";
-      footer.appendChild(el("span", "otp-footer-brand", (META.name || "OpenTabPilot") + " · v" + build));
-
-      const about = el("button", "md-button md-button-text otp-footer-link", t("main.footer.about"));
-      about.type = "button";
-      about.addEventListener("click", () => {
-        state.view = "about";
-        state.aboutFrom = "main";
-        render();
-      });
-      footer.appendChild(about);
-      return footer;
     }
 
     function buildMainView() {
       const view = el("section", "otp-view otp-view-main");
       view.appendChild(buildTopBar("main"));
       const scroll = el("div", "otp-scroll");
-      scroll.append(buildHero(), buildBehaviorSection(), buildSourcesSection(), buildFooter());
+      scroll.append(buildHero(), buildBehaviorSection(), buildSourcesSection());
       view.appendChild(scroll);
       return view;
     }
@@ -911,14 +922,7 @@
         }
       }
       if (paletteRefs.customSwatch) {
-        paletteRefs.customSwatch.style.background =
-          "conic-gradient(from 200deg, " +
-          config.accent.custom.primary +
-          " 0 33.333%, " +
-          config.accent.custom.secondary +
-          " 33.333% 66.666%, " +
-          config.accent.custom.tertiary +
-          " 66.666% 100%)";
+        paletteRefs.customSwatch.style.background = paletteSwatch(config.accent.custom).style.background;
       }
     }
 
@@ -926,7 +930,7 @@
       const section = el("section", "md-section");
       section.appendChild(sectionHead("settings.appearance.title", null, t));
 
-      const card = el("div", "md-card");
+      const card = el("div", "md-card otp-tint-1");
       const selectWrap = el("span", "md-select otp-select-wide");
       selectWrap.appendChild(
         selectControl({
@@ -959,7 +963,7 @@
       const section = el("section", "md-section");
       section.appendChild(sectionHead("settings.language.title", null, t));
 
-      const card = el("div", "md-card");
+      const card = el("div", "md-card otp-tint-2");
       const selectWrap = el("span", "md-select otp-select-wide");
       selectWrap.appendChild(
         selectControl({
@@ -998,11 +1002,11 @@
       section.appendChild(sectionHead("settings.data.title", null, t));
 
       if (capabilities.cloudSync && hooks.cloud) {
-        const card = el("div", "md-card");
+        const card = el("div", "md-card otp-tint-3");
         card.appendChild(
           row(
             t("settings.sync.title"),
-            t("settings.sync.hint"),
+            "",
             switchControl({
               ariaLabel: t("settings.sync.aria"),
               checked: Boolean(config.sync && config.sync.enabled),
@@ -1025,28 +1029,29 @@
             })
           )
         );
-        const statusLine = el("div", "otp-status-line");
-        statusLine.appendChild(el("span", "otp-status-dot otp-status-" + (state.cloud.state || "idle")));
-        statusLine.appendChild(el("span", "otp-status-text", cloudStatusText()));
-        card.appendChild(statusLine);
-        card.appendChild(el("p", "otp-note", t("settings.sync.note")));
+        if (config.sync && config.sync.enabled) {
+          const statusLine = el("div", "otp-status-line");
+          statusLine.appendChild(el("span", "otp-status-dot otp-status-" + (state.cloud.state || "idle")));
+          statusLine.appendChild(el("span", "otp-status-text", cloudStatusText()));
+          card.appendChild(statusLine);
+        }
         section.appendChild(card);
       }
 
-      const ioCard = el("div", "md-card");
+      const ioCard = el("div", "md-card otp-tint-3");
       const importButton = el("button", "md-button md-button-tonal otp-btn-sm", t("settings.import.button"));
       importButton.type = "button";
       importButton.addEventListener("click", () => runImport());
-      ioCard.appendChild(row(t("settings.import.title"), t("settings.import.hint"), importButton));
+      ioCard.appendChild(row(t("settings.import.title"), "", importButton));
       ioCard.appendChild(el("hr", "md-divider"));
 
       const exportButton = el("button", "md-button md-button-outlined otp-btn-sm", t("settings.export.button"));
       exportButton.type = "button";
       exportButton.addEventListener("click", () => runExport());
-      ioCard.appendChild(row(t("settings.export.title"), t("settings.export.hint"), exportButton));
+      ioCard.appendChild(row(t("settings.export.title"), "", exportButton));
       section.appendChild(ioCard);
 
-      const logsCard = el("div", "md-card");
+      const logsCard = el("div", "md-card otp-tint-3");
       const logsButton = el("button", "md-button md-button-text otp-btn-sm", t("settings.logs.button"));
       logsButton.type = "button";
       logsButton.addEventListener("click", async () => {
@@ -1060,7 +1065,7 @@
           showToast(t("settings.logs.failed"));
         }
       });
-      logsCard.appendChild(row(t("settings.logs.title"), t("settings.logs.hint"), logsButton));
+      logsCard.appendChild(row(t("settings.logs.title"), "", logsButton));
       section.appendChild(logsCard);
 
       return section;
@@ -1124,7 +1129,7 @@
 
     function buildResetSection() {
       const section = el("section", "md-section");
-      section.appendChild(sectionHead("settings.reset.title", "settings.reset.kicker", t));
+      section.appendChild(sectionHead("settings.reset.title", null, t));
 
       const card = el("div", "md-card");
 
@@ -1146,7 +1151,7 @@
         applyThemeNow();
         render();
       });
-      card.appendChild(row(t("settings.reset.appearance"), t("settings.reset.appearanceHint"), appearanceButton));
+      card.appendChild(row(t("settings.reset.appearance"), "", appearanceButton));
       card.appendChild(el("hr", "md-divider"));
 
       const allButton = el("button", "md-button md-button-danger otp-btn-sm", t("settings.reset.action"));
@@ -1181,14 +1186,14 @@
         applyThemeNow();
         render();
       });
-      card.appendChild(row(t("settings.reset.all"), t("settings.reset.allHint"), allButton));
+      card.appendChild(row(t("settings.reset.all"), "", allButton));
       section.appendChild(card);
       return section;
     }
 
     function buildAboutEntrySection() {
       const section = el("section", "md-section");
-      const button = el("button", "md-list-item otp-about-entry");
+      const button = el("button", "md-list-item otp-about-entry otp-tint-4");
       button.type = "button";
       button.setAttribute("aria-label", t("settings.about.aria"));
 
@@ -1198,7 +1203,6 @@
 
       const body = el("span", "md-list-item-body");
       body.appendChild(el("span", "md-list-item-title", t("settings.about.title")));
-      body.appendChild(el("span", "md-list-item-subtitle", t("settings.about.hint")));
 
       const chevron = el("span", "otp-chevron otp-chevron-static");
       setMarkup(chevron, ICONS.chevron);
@@ -1253,12 +1257,25 @@
       resolveLanguageNow();
       applyThemeNow();
 
+      const oldScroll = container.querySelector(".otp-scroll");
+      const scrollTop = oldScroll && renderedView === state.view ? oldScroll.scrollTop : 0;
+      const active = container.getRootNode && container.getRootNode().activeElement;
+      const focusKey = active && active.dataset ? active.dataset.otpFocus : "";
+
       container.replaceChildren();
       const app = el("div", "otp-app");
       if (state.view === "settings") app.appendChild(buildSettingsView());
       else if (state.view === "about") app.appendChild(buildAboutView());
       else app.appendChild(buildMainView());
       container.appendChild(app);
+      renderedView = state.view;
+
+      const newScroll = container.querySelector(".otp-scroll");
+      if (newScroll) newScroll.scrollTop = scrollTop;
+      if (focusKey) {
+        const next = container.querySelector('[data-otp-focus="' + focusKey + '"]');
+        if (next) next.focus({ preventScroll: true });
+      }
     }
 
     function setCloudStatus(status) {

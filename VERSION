@@ -1,1 +1,1 @@
-# 版本号现在以 src/core/version.json 为唯一来源。\n# 本文件仅作人工速览，构建脚本不读取它。\nbrowser    1.1.2    (1.1.2-20261226)\nuserscript 1.1.2    (1.1.2-20261226)\nbasis      userscript v2.7.2\n
+# 版本号现在以 src/core/version.json 为唯一来源。\n# 本文件仅作人工速览，构建脚本不读取它。\nbrowser    1.2.0    (1.2.0-20261226)\nuserscript 1.2.0    (1.2.0-20261226)\nbasis      userscript v2.7.2\n

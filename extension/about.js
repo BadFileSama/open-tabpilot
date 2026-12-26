@@ -113,8 +113,6 @@
     hero.appendChild(brand);
     container.appendChild(hero);
 
-    container.appendChild(el("p", "otp-about-intro", t("about.intro")));
-
     /* ---- project ----------------------------------------------------- */
     const project = section("about.project.title", t);
 
@@ -128,14 +126,8 @@
     setMarkup(repoIcon, ICONS.external);
     repoLink.appendChild(repoIcon);
 
-    project.appendChild(infoRow("about.project.name", meta.name, t));
     project.appendChild(infoRow("about.project.author", meta.author, t));
     project.appendChild(infoRow("about.project.repo", repoLink, t));
-    project.appendChild(infoRow("about.project.version", "v" + info.version, t));
-    project.appendChild(
-      infoRow("about.project.platform", t(platform === "userscript" ? "about.platform.userscript" : "about.platform.browser"), t)
-    );
-    project.appendChild(infoRow("about.project.channel", info.channel, t));
     project.appendChild(infoRow("about.project.build", info.build, t));
     container.appendChild(project);
 
@@ -169,10 +161,6 @@
     licenseSection.appendChild(
       infoRow("about.license.deps", deps.length ? deps.join(", ") : t("about.license.depsNone"), t)
     );
-
-    if (!meta.license) {
-      licenseSection.appendChild(el("p", "otp-about-note", t("about.licenseNote")));
-    }
 
     container.appendChild(licenseSection);
     return container;

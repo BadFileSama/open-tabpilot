@@ -27,6 +27,7 @@ EXT_OUT = ROOT / "extension"
 DIST = ROOT / "dist"
 
 LOGO = BRANDING / "logo.svg"
+LICENSE_FILE = ROOT / "LICENSE"
 ICON_SIZES = (16, 32, 48, 128)
 
 
@@ -145,6 +146,8 @@ def build_extension(meta: dict, table: dict) -> Path:
     (EXT_OUT / "popup.css").write_text(popup_css, encoding="utf-8", newline="\n")
 
     shutil.copyfile(LOGO, EXT_OUT / "assets" / "logo.svg")
+    if LICENSE_FILE.is_file():
+        shutil.copyfile(LICENSE_FILE, EXT_OUT / "LICENSE")
     for size in ICON_SIZES:
         shutil.copyfile(BRANDING / f"icon-{size}.png", EXT_OUT / "icons" / f"icon{size}.png")
 
@@ -155,6 +158,7 @@ def build_extension(meta: dict, table: dict) -> Path:
 
     # sanity: every asset referenced by the manifest / popup must exist
     for rel in (
+        "LICENSE",
         "popup.html",
         "popup.css",
         "popup.js",
@@ -203,9 +207,10 @@ def build_userscript(
             "// @name:zh-CN   OpenTabPilot · 标签页行为控制器",
             f"// @version      {info['version']}",
             "// @namespace    https://badfile.cn",
-            "// @description  Force links on source-list sites into a new foreground tab, with MD3 UI, four languages, three-colour themes and list import/export.",
+            "// @description  Force links on source-list sites into a new foreground tab, with MD3 UI, four languages, four-colour themes and list import/export.",
             "// @description:zh-CN  来源名单内强制新标签页打开链接，MD3 界面、四种语言、多色主题与来源名单导入导出。",
             f"// @author       {meta['author']}",
+            "// @license      MIT",
             f"// @icon         {icon_data}",
             f"// @downloadURL  {RAW_USERSCRIPT_URL}",
             f"// @updateURL    {RAW_USERSCRIPT_URL}",

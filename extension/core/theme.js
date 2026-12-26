@@ -18,15 +18,15 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
 
-  const DEFAULT_COLORS = { primary: "#526B83", secondary: "#A9BCCE", tertiary: "#18232E", quaternary: "#B5654A" };
+  const DEFAULT_COLORS = { primary: "#1967D2", secondary: "#0F7B55", tertiary: "#8A46C8", quaternary: "#B35300" };
 
   const PRESETS = [
     { id: "default", colors: DEFAULT_COLORS },
-    { id: "ocean", colors: { primary: "#3B5BA9", secondary: "#9FB3D9", tertiary: "#131C33", quaternary: "#D08A3E" } },
-    { id: "forest", colors: { primary: "#3F6B52", secondary: "#A6C1B2", tertiary: "#12231A", quaternary: "#C9A227" } },
-    { id: "amber", colors: { primary: "#8A6218", secondary: "#D8C299", tertiary: "#241B0D", quaternary: "#3F7CAC" } },
-    { id: "rose", colors: { primary: "#8E4358", secondary: "#D3ABB6", tertiary: "#29121A", quaternary: "#3E8E8A" } },
-    { id: "violet", colors: { primary: "#5B4B9E", secondary: "#B7AEDB", tertiary: "#18132E", quaternary: "#C98A3C" } }
+    { id: "ocean", colors: { primary: "#007885", secondary: "#3159C9", tertiary: "#27804A", quaternary: "#C23F5B" } },
+    { id: "forest", colors: { primary: "#2B7D43", secondary: "#8F6200", tertiary: "#00758F", quaternary: "#B5472C" } },
+    { id: "amber", colors: { primary: "#B05300", secondary: "#C02F45", tertiary: "#736B00", quaternary: "#08758A" } },
+    { id: "rose", colors: { primary: "#B52F6B", secondary: "#7446BD", tertiary: "#B54B12", quaternary: "#0B7A6B" } },
+    { id: "violet", colors: { primary: "#6842C2", secondary: "#B02E78", tertiary: "#2563C4", quaternary: "#9A6200" } }
   ];
 
   const DEFAULT_ACCENT = Object.freeze({
@@ -193,34 +193,37 @@
     const colors = normalizeColors(rawColors);
     const dark = scheme === "dark";
     const p = rgbToHsl(hexToRgb(colors.primary));
-    const s = rgbToHsl(hexToRgb(colors.secondary));
-    const t = rgbToHsl(hexToRgb(colors.tertiary));
-    const q = rgbToHsl(hexToRgb(colors.quaternary));
     const hue = p.h;
 
     const tokens = {};
 
+    ["primary", "secondary", "tertiary", "quaternary"].forEach(function (role) {
+      const seed = colors[role];
+      const sat = rgbToHsl(hexToRgb(seed)).s;
+      // greys chosen as custom colours stay grey
+      const vivid = function (min, max) {
+        return sat < 8 ? sat : clamp(sat, min, max);
+      };
+      const name = "--md-" + role;
+      if (!dark) {
+        tokens[name] = seed;
+        tokens["--md-on-" + role] = pickOn(seed, "#0E1419");
+        tokens[name + "-container"] = hsl(seed, vivid(55, 90), 90);
+        tokens["--md-on-" + role + "-container"] = hsl(seed, vivid(50, 85), 16);
+      } else {
+        tokens[name] = hsl(seed, vivid(55, 80), 76);
+        tokens["--md-on-" + role] = hsl(seed, vivid(40, 70), 14);
+        tokens[name + "-container"] = hsl(seed, vivid(35, 55), 23);
+        tokens["--md-on-" + role + "-container"] = hsl(seed, vivid(45, 80), 91);
+      }
+    });
+
+    /* master switch keeps a saturated track under its white thumb in both schemes */
+    const master = rgbToHsl(hexToRgb(colors.primary));
+    tokens["--md-switch"] = hslToHex(master.h, master.s, Math.min(master.l, 52));
+
     if (!dark) {
-      tokens["--md-primary"] = colors.primary;
-      tokens["--md-on-primary"] = pickOn(colors.primary, "#0E1419");
-      tokens["--md-primary-container"] = hsl(colors.primary, clamp(p.s, 18, 55), 91);
-      tokens["--md-on-primary-container"] = hsl(colors.primary, clamp(p.s, 24, 70), 14);
       tokens["--md-primary-fixed-dim"] = hsl(colors.primary, clamp(p.s, 24, 60), 78);
-
-      tokens["--md-secondary"] = colors.secondary;
-      tokens["--md-on-secondary"] = pickOn(colors.secondary, "#0E1419");
-      tokens["--md-secondary-container"] = hsl(colors.secondary, clamp(s.s, 14, 46), 88);
-      tokens["--md-on-secondary-container"] = hsl(colors.secondary, clamp(s.s, 18, 55), 15);
-
-      tokens["--md-tertiary"] = colors.tertiary;
-      tokens["--md-on-tertiary"] = pickOn(colors.tertiary, "#0E1419");
-      tokens["--md-tertiary-container"] = hsl(colors.tertiary, clamp(t.s, 8, 34), 86);
-      tokens["--md-on-tertiary-container"] = hsl(colors.tertiary, clamp(t.s, 10, 40), 13);
-
-      tokens["--md-quaternary"] = colors.quaternary;
-      tokens["--md-on-quaternary"] = pickOn(colors.quaternary, "#0E1419");
-      tokens["--md-quaternary-container"] = hsl(colors.quaternary, clamp(q.s, 20, 60), 90);
-      tokens["--md-on-quaternary-container"] = hsl(colors.quaternary, clamp(q.s, 24, 70), 14);
 
       tokens["--md-surface"] = hsl(colors.primary, 22, 98.6);
       tokens["--md-surface-dim"] = hsl(colors.primary, 16, 86);
@@ -242,26 +245,7 @@
       tokens["--md-error-container"] = "#F9DEDC";
       tokens["--md-on-error-container"] = "#410E0B";
     } else {
-      tokens["--md-primary"] = hsl(colors.primary, clamp(p.s, 28, 70), 78);
-      tokens["--md-on-primary"] = hsl(colors.primary, clamp(p.s, 34, 64), 16);
-      tokens["--md-primary-container"] = hsl(colors.primary, clamp(p.s, 22, 46), 30);
-      tokens["--md-on-primary-container"] = hsl(colors.primary, clamp(p.s, 34, 76), 90);
       tokens["--md-primary-fixed-dim"] = hsl(colors.primary, clamp(p.s, 26, 60), 70);
-
-      tokens["--md-secondary"] = hsl(colors.secondary, clamp(s.s, 16, 46), 80);
-      tokens["--md-on-secondary"] = hsl(colors.secondary, 18, 18);
-      tokens["--md-secondary-container"] = hsl(colors.secondary, clamp(s.s, 12, 38), 30);
-      tokens["--md-on-secondary-container"] = hsl(colors.secondary, 24, 91);
-
-      tokens["--md-tertiary"] = hsl(colors.tertiary, 10, 82);
-      tokens["--md-on-tertiary"] = hsl(colors.tertiary, 10, 18);
-      tokens["--md-tertiary-container"] = hsl(colors.tertiary, 12, 30);
-      tokens["--md-on-tertiary-container"] = hsl(colors.tertiary, 12, 90);
-
-      tokens["--md-quaternary"] = hsl(colors.quaternary, clamp(q.s, 26, 68), 76);
-      tokens["--md-on-quaternary"] = hsl(colors.quaternary, 28, 16);
-      tokens["--md-quaternary-container"] = hsl(colors.quaternary, clamp(q.s, 18, 40), 30);
-      tokens["--md-on-quaternary-container"] = hsl(colors.quaternary, 30, 90);
 
       tokens["--md-surface"] = hslToHex(hue, 20, 8.5);
       tokens["--md-surface-dim"] = hslToHex(hue, 18, 7);
